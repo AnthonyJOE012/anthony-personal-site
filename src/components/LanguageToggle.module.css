@@ -1,0 +1,13 @@
+.lang {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.on {
+  color: var(--ink);
+}
+
+.lang:hover span:not(.on) {
+  color: var(--ink);
+  transition: color var(--t-dot) var(--ease-out);
+}

@@ -54,3 +54,31 @@ export function projectHref(p: Project, locale: Locale): string {
   const base = locale === 'zh' ? '/zh' : '';
   return p.slug ? `${base}/work/${p.slug}/` : `${base}/work/`;
 }
+
+/** The projects that have their own page under /work/. */
+export const projectSlugs = projects.flatMap((p) => (p.slug ? [p.slug] : []));
+
+export function projectBySlug(slug: string): Project | undefined {
+  return projects.find((p) => p.slug === slug);
+}
+
+/** Figma work sidebar, group "others": smaller pieces outside the seven projects. */
+export interface OtherWork {
+  key: string;
+  title: Record<Locale, string>;
+  /** has a block on the work page */
+  ready: boolean;
+}
+
+export const others: OtherWork[] = [
+  { key: 'la-ronde', title: { en: '3D · La Ronde', zh: '3D · La Ronde' }, ready: true },
+  { key: 'brand-1', title: { en: 'brand · project 1', zh: '品牌 · 项目 1' }, ready: false },
+  { key: 'brand-2', title: { en: 'brand · project 2', zh: '品牌 · 项目 2' }, ready: false },
+  { key: 'poster-1', title: { en: 'poster · project 1', zh: '海报 · 项目 1' }, ready: false },
+];
+
+/** Section heading words of the work sidebar. */
+export const workGroups = {
+  work: { en: 'work', zh: '作品' },
+  others: { en: 'others', zh: '其他' },
+} satisfies Record<string, Record<Locale, string>>;

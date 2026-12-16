@@ -1,9 +1,11 @@
-# build output
-dist/
-.astro/
-
 # dependencies
 node_modules/
+
+# Next.js: dev cache and the static site from `npm run build`
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
 
 # logs
 npm-debug.log*

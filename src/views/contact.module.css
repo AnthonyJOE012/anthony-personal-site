@@ -1,0 +1,27 @@
+/* rows at y 330, 452, 574, 696; the small address sits on the big word's baseline, 28 px to its right */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(11 * var(--u));
+  margin-top: calc(265 * var(--u));
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: calc(28 * var(--u));
+}
+
+.detail {
+  font-size: var(--fs-caption);
+}
+
+@media (max-width: 899px) {
+  .list {
+    margin-top: 0;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+}

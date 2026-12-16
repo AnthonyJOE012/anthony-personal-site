@@ -1,0 +1,49 @@
+.about {
+  overflow: hidden;
+}
+
+.text {
+  width: calc(1608 * var(--u));
+  margin: calc(109 * var(--u)) auto 0;
+  font-size: var(--fs-display);
+  line-height: 1.15;
+  text-align: center;
+}
+
+/* the photo card: 325 x 498 at (798, 291), photo 274 x 365 inside, signature under it */
+.photo {
+  position: absolute;
+  top: calc(291 * var(--u));
+  left: calc(50% - 162.5 * var(--u));
+  width: calc(325 * var(--u));
+  height: calc(498 * var(--u));
+  margin: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.image {
+  position: absolute;
+  top: calc(23 * var(--u));
+  left: calc(25 * var(--u));
+  width: calc(274 * var(--u));
+  height: calc(365 * var(--u));
+  background: var(--placeholder);
+}
+
+.signature {
+  position: absolute;
+  top: calc(409 * var(--u));
+  left: calc(114 * var(--u));
+  font-family: "OPTIBank Script", "Snell Roundhand", cursive;
+  font-size: calc(64 * var(--u));
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+@media (max-width: 899px) {
+  .text {
+    width: auto;
+    margin-top: 0;
+  }
+}

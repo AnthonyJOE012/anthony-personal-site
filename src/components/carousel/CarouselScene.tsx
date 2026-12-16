@@ -1,3 +1,4 @@
+'use client';
 /*
   The 3D carousel: the La Ronde model, its camera from Blender ("01 Portrait"), three lights
   and a room environment. Renders only when something moves (frameloop "demand").

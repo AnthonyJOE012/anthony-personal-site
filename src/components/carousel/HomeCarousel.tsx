@@ -1,3 +1,4 @@
+'use client';
 /*
   Home page carousel island: progress dots, the 3D carousel and the floating project card.
 
@@ -28,6 +29,8 @@ export interface HomeCarouselProps {
   posterBase?: string;
   /** false inside the Figma code layer: cards and rabbits do not navigate */
   navigate?: boolean;
+  /** how to open a project page; the site passes Next.js navigation, the default is a full page load */
+  onNavigate?: (href: string) => void;
   initial?: number;
   style?: CSSProperties;
 }
@@ -46,9 +49,14 @@ export default function HomeCarousel({
   modelUrl = '/models/carousel.glb',
   posterBase,
   navigate = true,
+  onNavigate,
   initial = 0,
   style,
 }: HomeCarouselProps) {
+  const open = useCallback(
+    (href: string) => (onNavigate ? onNavigate(href) : window.location.assign(href)),
+    [onNavigate],
+  );
   const rig = useMemo(() => createRig(projectTheta[initial], projects.length), [initial]);
   const [current, setCurrent] = useState(initial);
   const [mode, setMode] = useState<'pending' | '3d' | 'static'>('pending');
@@ -378,7 +386,7 @@ export default function HomeCarousel({
       if (hit === null) return;
       // click a rabbit: bring it to the front; click the front one: open its project
       if (hit === currentRef.current) {
-        if (navigate) window.location.assign(projectHref(projects[hit], locale));
+        if (navigate) open(projectHref(projects[hit], locale));
       } else {
         goTo(hit);
       }
@@ -474,7 +482,15 @@ export default function HomeCarousel({
             if (e.pointerType === 'mouse') closeSoon();
           }}
           onClick={(e) => {
-            if (!navigate) e.preventDefault();
+            if (!navigate || !href) {
+              e.preventDefault();
+              return;
+            }
+            // plain click: open in place (keeps the site's page transition); modified click: browser default
+            if (onNavigate && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+              e.preventDefault();
+              onNavigate(href);
+            }
           }}
         >
           <span className="hc-card__panel">

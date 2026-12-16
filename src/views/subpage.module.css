@@ -1,0 +1,118 @@
+/* Sub pages (Figma about, work, craft, contact, work / 01–03) */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  padding: var(--page-y) var(--page-x) calc(160 * var(--u));
+}
+
+.back {
+  position: fixed;
+  top: var(--page-y);
+  left: var(--page-x);
+  z-index: 10;
+}
+
+.indexLink {
+  display: none;
+}
+
+/* sidebar on the left (stays put), content from x 676, 1156 wide */
+.split {
+  display: grid;
+  grid-template-columns: calc(588 * var(--u)) minmax(0, calc(1156 * var(--u)));
+  align-items: start;
+}
+
+.aside {
+  position: sticky;
+  top: calc(160 * var(--u));
+  margin-top: calc(95 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-group);
+}
+
+.heading {
+  margin-bottom: var(--gap-title);
+  font-size: var(--fs-heading);
+  line-height: 1.15;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-item);
+}
+
+.content {
+  min-width: 0;
+}
+
+/* blocks of work and craft: a grey stage for the image or video, the title under it */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-block);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: calc(32 * var(--u));
+  scroll-margin-top: var(--page-y);
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1156 / 514;
+  background: var(--stage);
+  color: var(--muted);
+}
+
+a.stage:hover {
+  color: var(--ink);
+}
+
+.line {
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  /* Figma mobile: a fixed white top bar with "< back" on the left and "index" on the right */
+  .page {
+    padding-top: calc(148.8 * var(--m));
+  }
+
+  .page::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 9;
+    height: calc(131.4 * var(--m));
+    background: var(--paper);
+  }
+
+  .indexLink {
+    display: inline-block;
+    position: fixed;
+    top: var(--page-y);
+    right: var(--page-x);
+    z-index: 10;
+  }
+
+  .split {
+    display: block;
+  }
+
+  .aside {
+    position: static;
+    margin: 0 0 var(--gap-block);
+    scroll-margin-top: calc(148.8 * var(--m));
+  }
+
+  .block {
+    scroll-margin-top: calc(131.4 * var(--m));
+  }
+}

@@ -41,8 +41,9 @@
 }
 
 /*
-  The rabbit as the Blender render (ContactPicture). Figma: the 4:3 picture sits at (399, -96),
-  2112 wide, and the frame cuts it off at the right and the bottom. Mobile: the picture sits at
+  The rabbit as the Blender render (ContactPicture). Figma: the 4:3 picture sits at (471, -162),
+  2112 wide, and the frame cuts it off at the top, the right and the bottom (the "rabbit" layer is
+  that picture cropped to a 1897 x 1778 box at (686, -259)). Mobile: the picture sits at
   (-12.7, 500.6), 448.7 wide, cut by the 336 x 378 box at (33, 480).
 */
 .frame {
@@ -55,8 +56,8 @@
 
 .picture {
   position: absolute;
-  top: calc(-96 * var(--u));
-  left: calc(399 * var(--u));
+  top: calc(-162 * var(--u));
+  left: calc(471 * var(--u));
   width: calc(2112 * var(--u));
   max-width: none;
   height: auto;

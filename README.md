@@ -38,6 +38,10 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 
 中文页在 `/zh/` 下，文件在 `src/app/(zh)/zh/`，和英文一一对应。中英两个网址共用 `src/views/` 里同一份内容，按语言换文字，改一处两边都变。
 
+中文页有几处字比英文小：侧栏、首页的问候和菜单、项目页的信息栏都是英文字号的 0.8 倍（Figma 中文画板的做法，汉字这样和英文大写字母差不多高）。这些规则写在各页 `.module.css` 里带 `:lang(zh)` 的地方，只在电脑端生效；中文的红块比英文高，在 `global.css` 的 `.link:lang(zh)`。
+
+项目页开头的信息（类型、角色、周期、工具、工作范围）写在 `src/data/projects.ts` 每个项目的 `facts` 里，中英各一份，一行一个字符串。没写 `facts` 的项目只显示大标题和编号。
+
 ## 目录
 
 ```
@@ -59,7 +63,7 @@ src/
   i18n/ui.ts                 中英界面文字和 /zh 路径工具
   styles/
     tokens.css               颜色、间距、字号（按 1920 宽的 Figma 等比缩放，手机按 402 宽）
-    global.css               基础样式、带红块的链接
+    global.css               基础样式（所有文字 −4% 字距）、带红块的链接
 public/
   models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 3.7 MB）
   models/rabbit-11.glb       contact 页实时 3D 版的兔子（约 250 KB，现在没在用）

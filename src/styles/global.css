@@ -85,23 +85,36 @@ ol {
   Link with the red block (Figma component "link").
   The block sits behind the label from 0.22em to 0.94em and grows from the left on hover
   (smart animate 0.3 s ease out). "current" keeps it full; "soon" is grey and not a link.
+
+  A Chinese label gets a taller block, as drawn in Figma zh / craft: it starts at the top
+  of the characters and is 1.125em high. A label in Latin letters on a Chinese page says
+  lang="en" and keeps the Latin block.
+  --link-lh: set on a parent to give its links a taller line than 1.15 (the Chinese
+  sidebar); the block moves down with the words.
 */
 .link {
+  --mark-top: 0.22em;
+  --mark-height: 0.72em;
   position: relative;
   z-index: 0;
   display: inline-block;
-  line-height: 1.15;
+  line-height: var(--link-lh, 1.15);
   white-space: nowrap;
+}
+
+.link:lang(zh) {
+  --mark-top: 0.13em;
+  --mark-height: 1.125em;
 }
 
 .link::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 0.22em;
+  top: calc(var(--mark-top) + (var(--link-lh, 1.15) - 1.15) * 0.5em);
   left: 0;
   width: 0;
-  height: 0.72em;
+  height: var(--mark-height);
   background: var(--accent);
   transition: width var(--t-mark) var(--ease-out);
 }

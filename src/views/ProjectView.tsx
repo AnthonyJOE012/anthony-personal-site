@@ -1,42 +1,30 @@
-/*
-  Figma work / 01 and zh / work / 01: a project page has no sidebar and opens with a header:
-  the project's name in three bold lines, its facts in three columns, the number top right.
-  The big name stays English in both languages, as in the Chinese frame; the facts are
-  written per language in src/data/projects.ts. A project without facts yet shows the name
-  and the number only.
-*/
+/* Figma work / 01–03: the work sidebar (current project marked) and the project's own page. */
 import { notFound } from 'next/navigation';
-import { projectBySlug, type Locale, type ProjectFacts } from '@/data/projects';
+import { projectBySlug, type Locale } from '@/data/projects';
 import { ui } from '@/i18n/ui';
+import Sidebar from './Sidebar';
 import SubPage from './SubPage';
-import styles from './project.module.css';
-
-/* in reading order; the grid puts them in columns: type and role, duration and tools, scope */
-const factKeys = ['type', 'role', 'duration', 'tools', 'scope'] as const satisfies readonly (keyof ProjectFacts)[];
+import { workSidebar } from './workSidebar';
+import styles from './subpage.module.css';
 
 export default function ProjectView({ locale, slug }: { locale: Locale; slug: string }) {
   const project = projectBySlug(slug);
   if (!project) notFound();
-  const labels = ui[locale].facts;
-  const facts = project.facts?.[locale];
+  const t = ui[locale];
   return (
-    <SubPage locale={locale}>
-      <header className={styles.header}>
-        <h1 className={styles.title} lang="en">
-          {project.cardTitle.en}
-        </h1>
-        {facts && (
-          <dl className={styles.facts}>
-            {factKeys.map((key) => (
-              <div key={key} className={key === 'scope' ? styles.scope : undefined}>
-                <dt>{labels[key]}</dt>
-                <dd>{facts[key].join('\n')}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <p className={styles.number}>{project.num}</p>
-      </header>
+    <SubPage
+      locale={locale}
+      title={project.title[locale]}
+      sidebar={<Sidebar label={t.projects} groups={workSidebar(locale, { page: 'project', slug })} />}
+    >
+      <article className={styles.blocks}>
+        <header>
+          <p>{project.num}</p>
+          <h2>{project.title[locale]}</h2>
+          <p className={styles.line}>{project.line[locale]}</p>
+        </header>
+        <div className={styles.stage}>{t.comingSoon}</div>
+      </article>
     </SubPage>
   );
 }

@@ -1,9 +1,7 @@
 /*
   Home carousel. Positions come from the Figma index frames:
   desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
-  mobile 402 x 874 — carousel 366 x 240.8 at (18, 374), dots row at (75, 659); on the site
-  both sit 48 px higher than in the frame (Anthony asked for it after seeing the site on a
-  phone, 2026-12-17), see --hc-up below.
+  mobile 402 x 874 — carousel 366 x 240.8 at (18, 374), dots row at (75, 659).
   The parent decides the frame: .hc fills the nearest positioned ancestor.
 */
 .hc {
@@ -207,16 +205,14 @@
 @media (max-width: 899px) {
   .hc {
     --hc-dot: var(--m);
-    /* how far the carousel and its dots sit above their place in the Figma phone frame */
-    --hc-up: 48;
   }
 
   .hc-dots {
-    top: calc((659 - var(--hc-up)) * var(--m));
+    top: calc(659 * var(--m));
   }
 
   .hc-stage {
-    top: calc((374 - var(--hc-up)) * var(--m));
+    top: calc(374 * var(--m));
     left: calc(50% - 183 * var(--m));
     width: calc(366 * var(--m));
     height: calc(240.8 * var(--m));

@@ -3,17 +3,8 @@
   seat: the rabbit (Blender seat empty) that carries the project. With project 01 in front,
   02–04 are the rabbits to its left and 05–07 come round from the right, as in the Figma states.
   cardTitle keeps the line breaks of the Figma card.
-  facts: the columns at the top of the project page (Figma work / 01), one string per line.
 */
 export type Locale = 'en' | 'zh';
-
-export interface ProjectFacts {
-  type: string[];
-  role: string[];
-  duration: string[];
-  tools: string[];
-  scope: string[];
-}
 
 export interface Project {
   num: string;
@@ -22,7 +13,6 @@ export interface Project {
   title: Record<Locale, string>;
   cardTitle: Record<Locale, string>;
   line: Record<Locale, string>;
-  facts?: Record<Locale, ProjectFacts>;
 }
 
 export const projects: Project[] = [
@@ -33,22 +23,6 @@ export const projects: Project[] = [
     title: { en: 'Meeting Follow-up Agent', zh: '会后跟进 Agent' },
     cardTitle: { en: 'Meeting\nFollow-up\nAgent', zh: '会后跟进\nAgent' },
     line: { en: 'Follow-ups that ask before they send.', zh: '发出去之前，先问你一声。' },
-    facts: {
-      en: {
-        type: ['Self-initiated', 'Web app, AI agent'],
-        role: ['Product designer (solo)', 'Research, flows, UI, code'],
-        duration: ['6 weeks', 'Month to month, year'],
-        tools: ['Figma, Claude Code, React'],
-        scope: ['User flow', 'Permission model', 'Design system', '12 screens', 'Coded demo'],
-      },
-      zh: {
-        type: ['自发项目', 'Web 应用，AI agent'],
-        role: ['产品设计师（独立完成）', '调研、流程、界面、代码'],
-        duration: ['6 周', '几月到几月，哪一年'],
-        tools: ['Figma, Claude Code, React'],
-        scope: ['用户流程', '权限模型', '设计系统', '12 个界面', '代码 demo'],
-      },
-    },
   },
   {
     num: '02',
@@ -88,10 +62,7 @@ export function projectBySlug(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
-/**
-  Figma work sidebar, group "others": smaller pieces outside the seven projects.
-  The ones without a block yet are grey and say "coming soon" after their kind.
-*/
+/** Figma work sidebar, group "others": smaller pieces outside the seven projects. */
 export interface OtherWork {
   key: string;
   title: Record<Locale, string>;
@@ -101,13 +72,13 @@ export interface OtherWork {
 
 export const others: OtherWork[] = [
   { key: 'la-ronde', title: { en: '3D · La Ronde', zh: '3D · La Ronde' }, ready: true },
-  { key: 'brand-1', title: { en: 'brand · coming soon', zh: '品牌 · 即将到来' }, ready: false },
-  { key: 'brand-2', title: { en: 'brand · coming soon', zh: '品牌 · 即将到来' }, ready: false },
-  { key: 'poster-1', title: { en: 'poster · coming soon', zh: '海报 · 即将到来' }, ready: false },
+  { key: 'brand-1', title: { en: 'brand · project 1', zh: '品牌 · 项目 1' }, ready: false },
+  { key: 'brand-2', title: { en: 'brand · project 2', zh: '品牌 · 项目 2' }, ready: false },
+  { key: 'poster-1', title: { en: 'poster · project 1', zh: '海报 · 项目 1' }, ready: false },
 ];
 
 /** Section heading words of the work sidebar. */
 export const workGroups = {
   work: { en: 'work', zh: '作品' },
-  others: { en: 'others', zh: '其他作品' },
+  others: { en: 'others', zh: '其他' },
 } satisfies Record<string, Record<Locale, string>>;

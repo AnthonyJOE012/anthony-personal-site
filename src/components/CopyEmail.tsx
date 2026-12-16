@@ -15,15 +15,12 @@ export default function CopyEmail({
   locale,
   email,
   label,
-  labelLang,
   className,
   detailClassName,
 }: {
   locale: Locale;
   email: string;
   label: string;
-  /** language of the big word, when it differs from the page's */
-  labelLang?: string;
   className?: string;
   detailClassName?: string;
 }) {
@@ -44,7 +41,7 @@ export default function CopyEmail({
 
   return (
     <>
-      <button type="button" className={className} onClick={copy} title={words[locale].copy} lang={labelLang}>
+      <button type="button" className={className} onClick={copy} title={words[locale].copy}>
         {label}
       </button>
       <span className={detailClassName} aria-live="polite">

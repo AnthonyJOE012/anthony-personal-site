@@ -19,7 +19,7 @@ export interface CraftGroup {
 export const craftGroups: CraftGroup[] = [
   {
     key: 'interaction',
-    title: { en: 'interaction', zh: '交互实验' },
+    title: { en: 'interaction', zh: '交互' },
     items: [
       { key: 'undo-send-button', title: { en: 'Undo send button', zh: '撤回发送按钮' }, ready: true },
       { key: 'input', title: { en: 'input', zh: '输入框' }, ready: true },
@@ -30,7 +30,7 @@ export const craftGroups: CraftGroup[] = [
   },
   {
     key: 'components',
-    title: { en: 'components', zh: '组件实验' },
+    title: { en: 'components', zh: '组件' },
     items: [
       // opens the ⌘F menu once the menu is built
       { key: 'command-menu', title: { en: 'command menu', zh: '命令菜单' }, ready: false },

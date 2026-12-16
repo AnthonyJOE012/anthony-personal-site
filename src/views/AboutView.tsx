@@ -8,8 +8,8 @@ import SubPage from './SubPage';
 import styles from './about.module.css';
 
 const text = {
-  en: 'Hello! I’m Anthony👀, a design student at Nanchang Hangkong University🎓. I specialize in interaction design💼, with a focus on motion, prototyping, and implementing designs through code—all with the goal of making products easier for people to use🧑🏻‍💻.',
-  zh: '你好！我叫邹中平👀，南昌航空大学设计专业的学生🎓。我专注于交互设计💼，一直在探索动效、原型，以及用代码实现设计，希望能够让更多人们更轻松地使用产品🧑🏻‍💻。',
+  en: 'Hello👀! I’m Anthony, a designer focused on interaction who also explores other kinds of design, studying at Nanchang Hangkong University🎓. Passionate about AI agents💼, making what the AI is doing easy to see, steer and undo, with motion, prototyping and code🧑🏻‍💻.',
+  zh: '你好👀！我是 Anthony，主攻交互、也在探索其他设计方向的设计师，在南昌航空大学读书🎓。我关注 AI agent💼，想用动效、原型和代码，让 AI 正在做的事看得清、管得住、撤得回🧑🏻‍💻。',
 };
 
 export default function AboutView({ locale }: { locale: Locale }) {

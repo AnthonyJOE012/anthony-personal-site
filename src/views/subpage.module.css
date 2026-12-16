@@ -16,20 +16,27 @@
   display: none;
 }
 
-/* sidebar on the left (stays put), content from x 676, 1156 wide */
+/*
+  Sidebar fixed on the left (Figma: the whole group stays put), content from x 676, 1156 wide.
+  Fixed, not sticky: a sticky sidebar gets pushed up when the content ends.
+*/
 .split {
-  display: grid;
-  grid-template-columns: calc(588 * var(--u)) minmax(0, calc(1156 * var(--u)));
-  align-items: start;
+  padding-left: calc(676 * var(--u));
 }
 
 .aside {
-  position: sticky;
-  top: calc(160 * var(--u));
-  margin-top: calc(95 * var(--u));
+  position: fixed;
+  top: calc(160 * var(--u) - 6px);
+  left: calc(var(--page-x) - 6px);
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: var(--gap-group);
+  /* short windows: the sidebar scrolls on its own instead of running off the screen */
+  max-height: calc(100dvh - 160 * var(--u));
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .heading {
@@ -103,12 +110,14 @@ a.stage:hover {
   }
 
   .split {
-    display: block;
+    padding-left: var(--page-x);
   }
 
   .aside {
     position: static;
-    margin: 0 0 var(--gap-block);
+    max-height: none;
+    margin: -6px -6px calc(var(--gap-block) - 6px);
+    overflow: visible;
     scroll-margin-top: calc(148.8 * var(--m));
   }
 

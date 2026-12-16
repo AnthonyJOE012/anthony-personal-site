@@ -13,7 +13,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { projects } from '../../data/projects';
 import type { Rig, RabbitRect } from './controller';
 import { bob, camera as cameraMeta, seats, spring } from './rig';
-import { CAROUSEL_RABBIT, createRabbitUniforms, prepareMaterials, updateRabbitUniforms } from './materials';
+import { CAROUSEL_RABBIT, prepareMaterials, updateRabbitUniforms } from './materials';
 import { EXPOSURE, KEY, STUDIO_HDR } from './studio';
 
 /** How far a rabbit rises when hovered (model units; a seat is about 5.4 from the pole). */
@@ -134,17 +134,17 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
-  const rabbitUniforms = useMemo(() => createRabbitUniforms(CAROUSEL_RABBIT), []);
 
   const parts = useMemo(() => {
     const root = gltf.scene;
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      mesh.castShadow = shadows;
+      mesh.castShadow = shadows && !mesh.userData.sheer; // the silk passes never cast
       mesh.receiveShadow = shadows;
     });
-    prepareMaterials(root, rabbitUniforms, CAROUSEL_RABBIT);
+    // once per model, however often this runs (React runs it twice in development)
+    const rabbitUniforms = prepareMaterials(root, CAROUSEL_RABBIT);
     const turn = root.getObjectByName('turn');
     if (!turn) throw new Error('carousel.glb has no "turn" node');
     const seatParts = seats.map((seat) => {
@@ -156,8 +156,8 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
       const part = seatParts.find((s) => s.seat.node === p.seat)!;
       return { part, corners: localCorners(part.node) };
     });
-    return { root, turn, seatParts, rabbits };
-  }, [gltf, shadows, rabbitUniforms]);
+    return { root, turn, seatParts, rabbits, rabbitUniforms };
+  }, [gltf, shadows]);
 
   // projection helpers handed to the DOM side
   const scratch = useMemo(() => new THREE.Vector3(), []);
@@ -194,7 +194,7 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
 
   const announced = useRef(false);
   useFrame((state, delta) => {
-    updateRabbitUniforms(rabbitUniforms, camera);
+    updateRabbitUniforms(parts.rabbitUniforms, camera);
     // after a pause the first delta is the whole pause; slow frames are capped so nothing jumps
     const dt = delta > 0.25 ? 1 / 60 : Math.min(delta, 0.1);
     let moving = false;

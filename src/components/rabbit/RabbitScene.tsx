@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { createRabbitUniforms, prepareMaterials, updateRabbitUniforms, type RabbitLook } from '../carousel/materials';
+import { prepareMaterials, updateRabbitUniforms, type RabbitLook } from '../carousel/materials';
 import { EXPOSURE, KEY, STUDIO_HDR, type PanelLight } from '../carousel/studio';
 
 /** Close up: less scatter than on the carousel, so the body keeps its shape, and more warm light
@@ -106,12 +106,11 @@ function Rabbit({ url, tilt, pointer, onReady }: RabbitProps) {
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
   const camera = useThree((s) => s.camera);
-  const uniforms = useMemo(() => createRabbitUniforms(LOOK, PANELS), []);
-  const root = useMemo(() => {
+  // once per model, however often this runs (React runs it twice in development)
+  const { root, uniforms } = useMemo(() => {
     const scene = gltf.scene;
-    prepareMaterials(scene, uniforms, LOOK);
-    return scene;
-  }, [gltf, uniforms]);
+    return { root: scene, uniforms: prepareMaterials(scene, LOOK, PANELS) };
+  }, [gltf]);
   const turn = useRef<THREE.Group>(null);
   const motion = useRef({ yaw: 0, pitch: 0, vyaw: 0, vpitch: 0 });
   const announced = useRef(false);

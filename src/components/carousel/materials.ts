@@ -45,7 +45,7 @@ export const CAROUSEL_RABBIT: RabbitLook = {
 
 export type RabbitUniforms = ReturnType<typeof createRabbitUniforms>;
 
-export function createRabbitUniforms(look: RabbitLook, panels: PanelLight[] = APRICOT) {
+function createRabbitUniforms(look: RabbitLook, panels: PanelLight[]) {
   const n = 4;
   return {
     uPanelPos: { value: Array.from({ length: n }, () => new THREE.Vector3()) },
@@ -333,6 +333,8 @@ function applyBakedAo(shader: THREE.WebGLProgramParametersWithUniforms) {
 
 function addBakedAo(material: THREE.Material) {
   if (!(material instanceof THREE.MeshStandardMaterial)) return;
+  if (material.userData.bakedAo) return; // patching twice declares the attribute twice
+  material.userData.bakedAo = true;
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey.bind(material);
   material.onBeforeCompile = (shader, renderer) => {
@@ -348,10 +350,19 @@ function addBakedAo(material: THREE.Material) {
 const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
 /**
- * Swap in the tuned materials under root. Returns nothing to dispose beyond the materials, which
- * the caller owns with the model.
+ * Swap in the tuned materials under root and return the rabbit uniforms they read (update them
+ * every frame with updateRabbitUniforms).
+ *
+ * Runs once per model: a loaded glb is shared by every mount, and in development React calls the
+ * setup of a component twice. A second pass over the same model would patch the shaders twice
+ * (they then fail to compile and the parts vanish), so it gets the first pass's uniforms back.
+ * The mark is kept on the model itself, which also outlives a hot reload of this file.
  */
-export function prepareMaterials(root: THREE.Object3D, rabbit: RabbitUniforms, look: RabbitLook) {
+export function prepareMaterials(root: THREE.Object3D, look: RabbitLook, panels: PanelLight[] = APRICOT): RabbitUniforms {
+  const done = root.userData.rabbitUniforms as RabbitUniforms | undefined;
+  if (done) return done;
+  const rabbit = createRabbitUniforms(look, panels);
+  root.userData.rabbitUniforms = rabbit;
   const cache = new Map<THREE.Material, THREE.Material>();
   let silk: THREE.Material | null = null;
   const tint = makeSilkTintMaterial();
@@ -412,6 +423,7 @@ export function prepareMaterials(root: THREE.Object3D, rabbit: RabbitUniforms, l
       twin.quaternion.copy(mesh.quaternion);
       twin.scale.copy(mesh.scale);
       twin.renderOrder = 10 + k;
+      twin.userData.sheer = true; // callers that switch shadows on leave these out
       twin.castShadow = false;
       twin.receiveShadow = true;
       mesh.parent?.add(twin);
@@ -419,4 +431,5 @@ export function prepareMaterials(root: THREE.Object3D, rabbit: RabbitUniforms, l
     if (Array.isArray(mesh.material)) mesh.material = mesh.material.map((x) => (x === silk ? hidden : x));
     else mesh.visible = false;
   }
+  return rabbit;
 }

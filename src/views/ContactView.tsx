@@ -1,10 +1,10 @@
 /*
   Figma contact: four big words, each with its address in small type to the right, and a big
-  rabbit behind them (the 3D model of the carousel's rabbit 11).
+  rabbit behind them (the Blender render of the Figma frame).
   "email" copies the address; the others open the profile in a new tab.
 */
 import CopyEmail from '@/components/CopyEmail';
-import ContactRabbit from '@/components/rabbit/ContactRabbit';
+import ContactPicture from '@/components/rabbit/ContactPicture';
 import type { Locale } from '@/data/projects';
 import { contacts } from '@/data/site';
 import { ui } from '@/i18n/ui';
@@ -14,7 +14,7 @@ import styles from './contact.module.css';
 export default function ContactView({ locale }: { locale: Locale }) {
   return (
     <SubPage locale={locale} title={ui[locale].nav.contact}>
-      <ContactRabbit />
+      <ContactPicture />
       <ul className={styles.list}>
         {contacts.map((c) => (
           <li key={c.key} className={styles.row}>

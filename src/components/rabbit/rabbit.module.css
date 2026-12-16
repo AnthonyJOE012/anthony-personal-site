@@ -39,3 +39,55 @@
     transition: none;
   }
 }
+
+/*
+  The rabbit as the Blender render (ContactPicture). Figma: the 4:3 picture sits at (399, -96),
+  2112 wide, and the frame cuts it off at the right and the bottom. Mobile: the picture sits at
+  (-12.7, 500.6), 448.7 wide, cut by the 336 x 378 box at (33, 480).
+*/
+.frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.picture {
+  position: absolute;
+  top: calc(-96 * var(--u));
+  left: calc(399 * var(--u));
+  width: calc(2112 * var(--u));
+  max-width: none;
+  height: auto;
+  /* drifts up to 0.5% of its width against the pointer (--px, --py run from -1 to 1) */
+  transform: translate3d(calc(var(--px, 0) * -0.5%), calc(var(--py, 0) * -0.35%), 0);
+  transition:
+    transform 0.9s var(--ease-out),
+    opacity 0.6s var(--ease-out);
+}
+
+.picture[data-loading] {
+  opacity: 0;
+}
+
+@media (max-width: 899px) {
+  .frame {
+    inset: calc(480 * var(--m)) auto auto calc(33 * var(--m));
+    width: calc(336 * var(--m));
+    height: calc(378 * var(--m));
+  }
+
+  .picture {
+    top: calc(20.6 * var(--m));
+    left: calc(-45.7 * var(--m));
+    width: calc(448.7 * var(--m));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture {
+    transform: none;
+    transition: none;
+  }
+}

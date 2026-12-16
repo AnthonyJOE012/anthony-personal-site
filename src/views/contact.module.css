@@ -14,8 +14,18 @@
   gap: calc(28 * var(--u));
 }
 
+/* Figma: the address is grey and turns black while its word is hovered ("email copy", hover) */
 .detail {
   font-size: var(--fs-caption);
+  color: var(--muted);
+  transition: color var(--t-mark) var(--ease-out);
+}
+
+.row > :is(a, button):hover + .detail,
+.row > :is(a, button):focus-visible + .detail,
+a.detail:hover,
+a.detail:focus-visible {
+  color: var(--ink);
 }
 
 @media (max-width: 899px) {

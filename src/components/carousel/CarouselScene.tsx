@@ -5,7 +5,7 @@
   light, see studio.ts). Renders only when something moves (frameloop "demand").
 */
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
-import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -18,6 +18,56 @@ import { EXPOSURE, KEY, STUDIO_HDR } from './studio';
 
 /** How far a rabbit rises when hovered (model units; a seat is about 5.4 from the pole). */
 const LIFT = 0.2;
+
+/*
+  Pointer follow: the whole carousel turns a little towards the pointer, the way the contact
+  rabbit does. The angles (radians) are reached with the pointer at the edge of the window.
+*/
+const FOLLOW_YAW = 0.045;
+const FOLLOW_PITCH = 0.02;
+/** stiffness of the critically damped spring that carries it there (settles in about a second) */
+const FOLLOW_OMEGA = 5.5;
+/** it starts this long (ms) after the scene is shown, once the poster has faded out (0.4 s) */
+const FOLLOW_AFTER = 500;
+
+interface Follow {
+  /** pointer in the window, -1..1 from the centre, y up */
+  x: number;
+  y: number;
+  yaw: number;
+  pitch: number;
+  yawVelocity: number;
+  pitchVelocity: number;
+}
+
+/** Tracks the pointer from the moment the canvas is on the page, before the model has loaded. */
+function usePointerFollow(rig: Rig) {
+  const follow = useRef<Follow>({ x: 0, y: 0, yaw: 0, pitch: 0, yawVelocity: 0, pitchVelocity: 0 });
+  useEffect(() => {
+    const f = follow.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const move = (e: PointerEvent) => {
+      // a finger is not followed, and a drag keeps the pose it started in
+      if (e.pointerType === 'touch' || reduced.matches || rig.dragging) return;
+      f.x = Math.min(1, Math.max(-1, (e.clientX / window.innerWidth) * 2 - 1));
+      f.y = Math.min(1, Math.max(-1, 1 - (e.clientY / window.innerHeight) * 2));
+      rig.invalidate();
+    };
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      f.x = 0;
+      f.y = 0;
+      rig.invalidate();
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', leave);
+    };
+  }, [rig]);
+  return follow;
+}
 
 // Blender camera "01 Portrait" (84.2 mm lens, 36 mm sensor) renders 2880 x 2160. The Figma index
 // shows a crop of that render (image fill "LaRonde-III 1", CROP transform below); the camera
@@ -100,6 +150,20 @@ function KeyLight({ shadows }: { shadows: boolean }) {
   );
 }
 
+/** Test hook: with ?hc-debug in the address, window.__hc3() returns the renderer, scene and camera. */
+function DebugHook() {
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    if (!window.location.search.includes('hc-debug')) return;
+    const w = window as unknown as { __hc3?: unknown };
+    w.__hc3 = get;
+    return () => {
+      delete w.__hc3;
+    };
+  }, [get]);
+  return null;
+}
+
 /** Corners of the bounding box of everything under node, in node's own space. */
 function localCorners(node: THREE.Object3D): THREE.Vector3[] {
   node.updateWorldMatrix(true, true);
@@ -124,10 +188,11 @@ interface ModelProps {
   rig: Rig;
   url: string;
   shadows: boolean;
+  follow: { current: Follow };
   onReady: () => void;
 }
 
-function Model({ rig, url, shadows, onReady }: ModelProps) {
+function Model({ rig, url, shadows, follow, onReady }: ModelProps) {
   const gltf = useLoader(GLTFLoader, url, (loader) => {
     loader.setMeshoptDecoder(MeshoptDecoder);
   });
@@ -137,6 +202,7 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
 
   const parts = useMemo(() => {
     const root = gltf.scene;
+    root.rotation.set(0, 0, 0); // the loader hands back the same scene, with the last follow pose
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -192,6 +258,10 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
     };
   }, [rig, parts, camera, size, scratch, invalidate]);
 
+  const followFrom = useRef(Infinity);
+  const followTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(followTimer.current), []);
+
   const announced = useRef(false);
   useFrame((state, delta) => {
     updateRabbitUniforms(parts.rabbitUniforms, camera);
@@ -233,12 +303,43 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
     for (const p of parts.seatParts) {
       p.node.position.y = p.base + bob(p.seat, rig.value) + (p.project >= 0 ? LIFT * rig.lift[p.project] : 0);
     }
+
+    // pointer follow, once the poster is out of the way
+    if (performance.now() >= followFrom.current) {
+      const f = follow.current;
+      const yaw = f.x * FOLLOW_YAW;
+      const pitch = -f.y * FOLLOW_PITCH; // pointer up: the carousel looks up
+      [f.yaw, f.yawVelocity] = spring(f.yaw, f.yawVelocity, yaw, FOLLOW_OMEGA, dt);
+      [f.pitch, f.pitchVelocity] = spring(f.pitch, f.pitchVelocity, pitch, FOLLOW_OMEGA, dt);
+      const still =
+        Math.abs(f.yaw - yaw) < 2e-5 &&
+        Math.abs(f.pitch - pitch) < 2e-5 &&
+        Math.abs(f.yawVelocity) < 1e-4 &&
+        Math.abs(f.pitchVelocity) < 1e-4;
+      if (still) {
+        f.yaw = yaw;
+        f.pitch = pitch;
+        f.yawVelocity = f.pitchVelocity = 0;
+      } else {
+        moving = true;
+      }
+      rig.swaying = !still;
+      parts.root.rotation.set(f.pitch, f.yaw, 0);
+    }
+
     parts.root.updateMatrixWorld();
     rig.onFrame?.();
     if (moving) state.invalidate();
     if (!announced.current) {
       announced.current = true;
-      requestAnimationFrame(() => requestAnimationFrame(onReady));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          onReady();
+          followFrom.current = performance.now() + FOLLOW_AFTER;
+          // the pointer may be off centre already: draw again when the follow may start
+          followTimer.current = window.setTimeout(() => rig.invalidate(), FOLLOW_AFTER + 30);
+        }),
+      );
     }
   });
 
@@ -277,6 +378,7 @@ export default function CarouselScene({
   onReady,
   className,
 }: CarouselSceneProps) {
+  const follow = usePointerFollow(rig);
   return (
     <Canvas
       className={className}
@@ -289,10 +391,11 @@ export default function CarouselScene({
     >
       <color attach="background" args={['#ffffff']} />
       <CameraRig />
+      <DebugHook />
       <KeyLight shadows={shadows} />
       <Suspense fallback={null}>
         <StudioEnvironment url={envUrl} />
-        <Model rig={rig} url={modelUrl} shadows={shadows} onReady={onReady} />
+        <Model rig={rig} url={modelUrl} shadows={shadows} follow={follow} onReady={onReady} />
       </Suspense>
     </Canvas>
   );

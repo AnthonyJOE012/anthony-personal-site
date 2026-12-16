@@ -20,6 +20,8 @@ export interface Rig {
   /** spring stiffness for the current move */
   omega: number;
   dragging: boolean;
+  /** set by the scene while the carousel is still turning towards the pointer (pointer follow) */
+  swaying: boolean;
   /** hover lift per project rabbit, 0..1, and where each is heading */
   lift: number[];
   liftVelocity: number[];
@@ -38,6 +40,7 @@ export function createRig(theta: number, projects: number): Rig {
     velocity: 0,
     omega: 7,
     dragging: false,
+    swaying: false,
     lift: new Array(projects).fill(0),
     liftVelocity: new Array(projects).fill(0),
     liftTarget: new Array(projects).fill(0),

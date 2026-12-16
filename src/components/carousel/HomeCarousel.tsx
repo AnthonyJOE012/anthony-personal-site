@@ -210,7 +210,7 @@ export default function HomeCarousel({
         }
       }
       const p = pointer.current;
-      if (p.inside && p.mouse && !rig.dragging && rig.velocity !== 0) hoverAt(p.x, p.y, null);
+      if (p.inside && p.mouse && !rig.dragging && (rig.velocity !== 0 || rig.swaying)) hoverAt(p.x, p.y, null);
     };
     return () => {
       rig.onFrame = null;

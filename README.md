@@ -51,8 +51,10 @@ src/
   views/                     每个页面的内容和样式（*.module.css）
   components/                通用部件：< back、中英切换、复制邮箱
     carousel/                首页 3D 木马（场景、转动、卡片、圆点）；studio.ts 是 blend 里的影棚光，
-                             materials.ts 是兔子（透光硅胶）和红丝绸的材质
-    rabbit/                  contact 页的 3D 兔子（木马上的 11 号兔子单独拿出来）
+                             materials.ts 是兔子（透光硅胶）和红丝绸的材质；木马会跟着鼠标轻轻转，
+                             幅度是 CarouselScene.tsx 里的 FOLLOW_YAW（左右）和 FOLLOW_PITCH（上下）
+    rabbit/                  contact 页的兔子：ContactPicture 是现在用的 Blender 渲染图；
+                             ContactRabbit 和 RabbitScene 是实时 3D 的版本（11 号兔子），没在用，留着备用
   data/                      项目列表、craft 列表、联系方式、木马相机数据
   i18n/ui.ts                 中英界面文字和 /zh 路径工具
   styles/
@@ -60,12 +62,24 @@ src/
     global.css               基础样式、带红块的链接
 public/
   models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 3.7 MB）
-  models/rabbit-11.glb       contact 页的兔子（约 250 KB）
+  models/rabbit-11.glb       contact 页实时 3D 版的兔子（约 250 KB，现在没在用）
+  images/grandsaut-*.webp    contact 页的兔子：Blender 渲染的 GrandSaut，3200 宽和 1600 宽各一张
   env/studio.hdr             从 blend 烘焙的影棚环境光（不含 01 主灯，主灯在代码里）
 tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本
 tools/model/attrs8.mjs       把烘焙的 _AO、_THIN 存成 1 字节
 tools/model/strip-pole.mjs   单独展示的兔子去掉穿杆的铜件和金环
+tools/contact/picture.py     把 GrandSaut 渲染图做成 contact 页用的 WebP，并给眼睛的红色加高斯模糊
 ```
+
+## contact 页的兔子图怎么重新生成
+
+图是 Blender 渲染的 GrandSaut（3200 × 2400、透明底的 PNG，不放进仓库）。在装了 Pillow 和 numpy 的 Python 里：
+
+```
+python tools/contact/picture.py GrandSaut-Alpha.png public/images
+```
+
+会写出 `grandsaut-3200.webp` 和 `grandsaut-1600.webp`。渲染图只动眼睛：把眼睛的红色抠出来做高斯模糊再叠回去，一层糊得少（眼睛本身变柔），一层糊得多（红色晕到周围皮肤上），都不会超出兔子的轮廓。命令后面可以再跟三个数调强弱，默认是 `14 40 0.6`：眼睛的模糊半径、光晕的模糊半径（都按 3200 宽的图算像素）、光晕的浓度（0 到 1）。写 `0 0 0` 就是原图不动。
 
 ## 3D 模型怎么重新导出
 

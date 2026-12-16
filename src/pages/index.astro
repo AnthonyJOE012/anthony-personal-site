@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Anthony">
+  <main class="scaffold">
+    <p>hello,<br />I’m anthony!</p>
+    <p class="note">Project scaffold. Pages are coming next.</p>
+  </main>
+</Base>
+
+<style>
+  .scaffold {
+    padding: var(--page-y) var(--page-x);
+  }
+  .note {
+    margin-top: var(--gap-block);
+    color: var(--muted);
+    font-size: var(--fs-caption);
+  }
+</style>

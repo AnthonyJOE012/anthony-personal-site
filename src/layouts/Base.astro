@@ -1,0 +1,36 @@
+---
+/*
+  Shared page shell: <head>, fonts (system Helvetica), global styles and page transitions.
+  Every page passes its own title; lang follows the /zh/ route.
+*/
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const lang = Astro.currentLocale === 'zh' ? 'zh-CN' : 'en';
+const {
+  title = 'Anthony',
+  description = lang === 'en'
+    ? 'Anthony, a designer focused on interaction.'
+    : 'Anthony，专注交互的设计师。',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

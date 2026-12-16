@@ -1,0 +1,205 @@
+{
+  "source": "LaRonde-III.blend (12-15 upload), scene La Ronde III",
+  "ratios": {
+    "static": 0.12,
+    "turn": 0.07,
+    "seat": 0.1
+  },
+  "total_tris": 291788,
+  "camera": {
+    "name": "01 Portrait",
+    "position": [
+      0.0,
+      3.36,
+      38.7
+    ],
+    "forward": [
+      0.0,
+      0.0286,
+      -0.9996
+    ],
+    "lens_mm": 84.2005615234375,
+    "sensor_width_mm": 36.0,
+    "render": [
+      2880,
+      2160
+    ],
+    "fov_vertical_deg_at_4x3": 18.2176
+  },
+  "turn": {
+    "node": "turn",
+    "axis": "y",
+    "note": "Blender TURN rotation_euler.z == three.js turn.rotation.y; lift = 1"
+  },
+  "seats": [
+    {
+      "node": "seat_01",
+      "mesh": "rabbit_01",
+      "pose": "Candle",
+      "blender_xyz": [
+        -5.195,
+        -1.5388,
+        3.015
+      ],
+      "angle_deg": -163.5,
+      "base_z": 3.015,
+      "amp": 0.217,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_02",
+      "mesh": "rabbit_02",
+      "pose": "Angel",
+      "blender_xyz": [
+        -3.7296,
+        -3.9302,
+        3.919
+      ],
+      "angle_deg": -133.5,
+      "base_z": 3.919,
+      "amp": 0.234,
+      "sign": -1.0
+    },
+    {
+      "node": "seat_03",
+      "mesh": "rabbit_03",
+      "pose": "Reader",
+      "blender_xyz": [
+        -1.2648,
+        -5.2685,
+        2.715
+      ],
+      "angle_deg": -103.5,
+      "base_z": 2.715,
+      "amp": 0.263,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_04",
+      "mesh": "rabbit_04",
+      "pose": "Dive",
+      "blender_xyz": [
+        1.5388,
+        -5.195,
+        3.781
+      ],
+      "angle_deg": -73.5,
+      "base_z": 3.781,
+      "amp": 0.224,
+      "sign": -1.0
+    },
+    {
+      "node": "seat_05",
+      "mesh": "rabbit_05",
+      "pose": "Tear",
+      "blender_xyz": [
+        3.9302,
+        -3.7296,
+        2.294
+      ],
+      "angle_deg": -43.5,
+      "base_z": 2.294,
+      "amp": 0.153,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_06",
+      "mesh": "rabbit_06",
+      "pose": "Dash",
+      "blender_xyz": [
+        5.2685,
+        -1.2648,
+        3.536
+      ],
+      "angle_deg": -13.5,
+      "base_z": 3.536,
+      "amp": 0.234,
+      "sign": -1.0
+    },
+    {
+      "node": "seat_07",
+      "mesh": "rabbit_07",
+      "pose": "Spring",
+      "blender_xyz": [
+        5.195,
+        1.5388,
+        2.498
+      ],
+      "angle_deg": 16.5,
+      "base_z": 2.498,
+      "amp": 0.159,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_08",
+      "mesh": "rabbit_08",
+      "pose": "Tuck",
+      "blender_xyz": [
+        3.7296,
+        3.9302,
+        3.491
+      ],
+      "angle_deg": 46.5,
+      "base_z": 3.491,
+      "amp": 0.204,
+      "sign": -1.0
+    },
+    {
+      "node": "seat_09",
+      "mesh": "rabbit_09",
+      "pose": "Plunge",
+      "blender_xyz": [
+        1.2648,
+        5.2685,
+        2.51
+      ],
+      "angle_deg": 76.5,
+      "base_z": 2.51,
+      "amp": 0.201,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_10",
+      "mesh": "rabbit_10",
+      "pose": "Angel",
+      "blender_xyz": [
+        -1.5388,
+        5.195,
+        3.82
+      ],
+      "angle_deg": 106.5,
+      "base_z": 3.82,
+      "amp": 0.211,
+      "sign": -1.0
+    },
+    {
+      "node": "seat_11",
+      "mesh": "rabbit_11",
+      "pose": "Dash",
+      "blender_xyz": [
+        -3.9302,
+        3.7296,
+        2.346
+      ],
+      "angle_deg": 136.5,
+      "base_z": 2.346,
+      "amp": 0.177,
+      "sign": 1.0
+    },
+    {
+      "node": "seat_12",
+      "mesh": "rabbit_12",
+      "pose": "Reach",
+      "blender_xyz": [
+        -5.2685,
+        1.2648,
+        3.772
+      ],
+      "angle_deg": 166.5,
+      "base_z": 3.772,
+      "amp": 0.211,
+      "sign": -1.0
+    }
+  ],
+  "bob": "seat.position.y = base_z + amp * lift * sin(2 * theta) * sign   (Blender z -> three.js y, theta = turn rotation)"
+}

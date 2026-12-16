@@ -1,0 +1,69 @@
+/*
+  Design tokens, copied from the Figma file
+  PortfolioWork › PersonalSite (variable collection "site", text styles "site/…").
+
+  Sizes are written in Figma pixels and multiplied by --u, so every page keeps the
+  proportions of the 1920 px desktop frame, and of the 402 px mobile frame below 900 px.
+*/
+:root {
+  /* colours: site/color/* */
+  --ink: #000;
+  --accent: #ff0000;
+  --muted: #a6a6a6;
+  --line: #d9d9d9;
+  --placeholder: #d3d3d3;
+  --stage: #f3f3f3;
+  --paper: #fff;
+  --scrim: rgb(0 0 0 / 0.18);
+  --hint: #c7c7c7;
+  --project-01: #213cee;
+  --project-02: #ff6a00;
+  --project-03: #00883a;
+
+  /* 1 Figma px of the 1920 px desktop frame */
+  --u: calc(100vw / 1920);
+
+  /* spacing: site/space/* */
+  --page-x: calc(88 * var(--u));
+  --page-y: calc(65 * var(--u));
+  --content-x: calc(676 * var(--u));
+  --gap-block: calc(51 * var(--u));
+  --gap-group: calc(58 * var(--u));
+  --gap-title: calc(37 * var(--u));
+  --gap-item: calc(22 * var(--u));
+
+  /* type: Helvetica at -4% tracking (site/display 96 … site/caption 20) */
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --tracking: -0.04em;
+  --fs-display: calc(96 * var(--u));
+  --fs-heading: max(18px, calc(40 * var(--u)));
+  --fs-body: max(15px, calc(32 * var(--u)));
+  --fs-text: max(14px, calc(24 * var(--u)));
+  --fs-caption: max(12px, calc(20 * var(--u)));
+
+  /* motion: Figma "ease out" and the durations used in the prototype */
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --t-mark: 0.3s;
+  --t-card: 0.22s;
+  --t-dot: 0.12s;
+  --t-page: 0.25s;
+}
+
+@media (max-width: 899px) {
+  :root {
+    /* 1 Figma px of the 402 px mobile frame; the mobile frames use desktop sizes x0.6 */
+    --m: calc(100vw / 402);
+    --u: calc(0.6 * var(--m));
+    --page-x: calc(26 * var(--m));
+    --page-y: calc(92 * var(--m));
+    --gap-block: calc(30.6 * var(--m));
+    --gap-group: calc(34.8 * var(--m));
+    --gap-title: calc(22.2 * var(--m));
+    --gap-item: calc(13.2 * var(--m));
+    --fs-display: calc(57.6 * var(--m));
+    --fs-heading: calc(24 * var(--m));
+    --fs-body: calc(19.2 * var(--m));
+    --fs-text: calc(14.4 * var(--m));
+    --fs-caption: calc(12 * var(--m));
+  }
+}

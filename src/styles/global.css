@@ -1,9 +1,15 @@
 @import './tokens.css';
 
+/*
+  -4% tracking on every element, not only on <body>: an inherited letter-spacing is a fixed
+  length worked out from the parent's font size, so 96 px or 20 px text under a 32 px body
+  would get the wrong amount.
+*/
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  letter-spacing: var(--tracking);
 }
 
 html {
@@ -19,7 +25,6 @@ body {
   font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.15;
-  letter-spacing: var(--tracking);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -36,7 +41,6 @@ button {
   background: none;
   color: inherit;
   font: inherit;
-  letter-spacing: inherit;
   cursor: pointer;
 }
 

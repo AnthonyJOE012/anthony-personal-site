@@ -2,6 +2,15 @@
 
 Usage: python -I export_web.py -- <in.blend> <out_dir> [static_ratio turn_ratio seat_ratio]
 
+ONLY_SEAT=11 exports that rabbit alone (with its saddle, at the origin in seat space) to
+rabbit-11-raw.glb, for close-ups such as the contact page; the third ratio is used for it.
+
+Every exported mesh gets a baked ambient occlusion value per vertex (attribute _AO, Cycles AO
+with a 1 m reach, baked after reduction with all parts in place), which the site multiplies into
+the image-based light. AO_SAMPLES and AO_DISTANCE override the bake settings. Rabbits also get
+_THIN (1 where the body is thin: ears, legs), baked as Cycles AO traced into the body with a
+0.4 m reach (THIN_SAMPLES, THIN_DISTANCE), for the light that comes through them.
+
 Groups: base (static plinth + mast), turn (everything parented under TURN except
 rabbits), seat_01..12 (each rabbit with its saddle and fittings, in seat space).
 Subdivision and the Bore hole-cutting modifiers are switched off before anything
@@ -12,7 +21,7 @@ from mathutils import Matrix
 
 args = sys.argv[sys.argv.index("--") + 1:]
 path, out_dir = args[0], args[1]
-ratios = dict(static=0.12, turn=0.07, seat=0.10)
+ratios = dict(static=0.15, turn=0.07, seat=0.22)
 if len(args) >= 5:
     ratios = dict(static=float(args[2]), turn=float(args[3]), seat=float(args[4]))
 os.makedirs(out_dir, exist_ok=True)
@@ -236,6 +245,12 @@ log("groups", {(k if isinstance(k, str) else k.name): len(v) for k, v in groups.
 export_objs = []
 ident = Matrix.Identity(4)
 turn_inv = turn.matrix_world.inverted()
+only_seat = os.environ.get('ONLY_SEAT')
+if only_seat:
+    groups['static'] = []
+    groups['turn'] = []
+    seats = {s for s in seats if re.search(r'(\d+)', s.name).group(1) == only_seat.zfill(2)}
+    assert seats, f"no seat {only_seat}"
 
 base_me, n = merge(groups['static'], ident, 'base')
 base_me = decimate(base_me, ratios['static'], 'base')
@@ -243,9 +258,9 @@ log("base", n, "->", len(base_me.loop_triangles), "mats", len(base_me.materials)
 base_ob = bpy.data.objects.new('base', base_me)
 
 turn_root = bpy.data.objects.new('turn', None)
-export_objs += [base_ob, turn_root]
+export_objs += [turn_root] if only_seat else [base_ob, turn_root]
 # split the turning part by top-level collection so each gets its own reduction ratio
-TURN_PARTS = [('skirt', '00', 0.25), ('turntable', '02', 0.12), ('pavilion', '03', 0.08), ('frieze', '04', 0.06), ('poles', '05', 0.3), ('spindles', '05', 0.14), ('pendants', '06', 0.15)]
+TURN_PARTS = [('skirt', '00', 0.25), ('turntable', '02', 0.16), ('pavilion', '03', 0.2), ('frieze', '04', 0.06), ('poles', '05', 0.3), ('spindles', '05', 0.16), ('pendants', '06', 0.15)]
 top_of = {}
 for c in sc.collection.children:
     for o in c.all_objects:
@@ -262,7 +277,8 @@ for part, prefix, r in TURN_PARTS:
         objs += rest  # anything turning that sits outside the known collections
     if not objs:
         continue
-    me, n = merge(objs, turn_inv, f'turn_{part}', split_materials=(part == 'poles'))
+    # stripes keep their edges when each colour is its own island before reduction
+    me, n = merge(objs, turn_inv, f'turn_{part}', split_materials=(part in ('poles', 'pavilion', 'turntable')))
     me = decimate(me, r * ratios['turn'] / 0.07, f'turn_{part}')
     turn_tris += len(me.loop_triangles)
     log(f"turn_{part}", len(objs), "objs", n, "->", len(me.loop_triangles), "mats", len(me.materials))
@@ -286,7 +302,7 @@ for s in sorted(seats, key=lambda o: o.name):
     log(key, pose, n, "->", len(me.loop_triangles), "mats", len(me.materials))
     e = bpy.data.objects.new(key, None)
     e.parent = turn_root
-    e.matrix_world = local
+    e.matrix_world = Matrix.Identity(4) if only_seat else local
     rob = bpy.data.objects.new(f"rabbit_{num}", me)
     rob.parent = e
     export_objs += [e, rob]
@@ -316,12 +332,219 @@ for o in export_objs:
     exp.collection.objects.link(o)
 bpy.data.scenes.remove(sc)
 log("export scene", bpy.context.scene.name, len(exp.objects))
-glb = os.path.join(out_dir, 'carousel-raw.glb')
+
+
+def flip(me):
+    try:
+        me.flip_normals()
+    except AttributeError:
+        b = bmesh.new(); b.from_mesh(me); bmesh.ops.reverse_faces(b, faces=b.faces); b.to_mesh(me); b.free()
+
+
+def fill_buried(me, vals, closed=0.03, rounds=8):
+    """Vertices with no open side at all sit inside other parts or under decals (the diamonds
+    on the column, the stars on the skirt): hidden, but their triangles reach visible surface,
+    so they take the occlusion of their open neighbours instead of black."""
+    import numpy as np
+    v = np.asarray(vals, dtype=np.float64)
+    e = np.zeros(2 * len(me.edges), dtype=np.int64)
+    me.edges.foreach_get('vertices', e)
+    e = e.reshape(-1, 2)
+    buried = v < closed
+    for _ in range(rounds):
+        if not buried.any():
+            break
+        ok = ~buried
+        total = np.zeros_like(v)
+        count = np.zeros_like(v)
+        for a, b in ((0, 1), (1, 0)):
+            src, dst = e[:, a], e[:, b]
+            m = ok[src] & buried[dst]
+            np.add.at(total, dst[m], v[src[m]])
+            np.add.at(count, dst[m], 1)
+        got = count > 0
+        v[got] = total[got] / count[got]
+        buried &= ~got
+    v[buried] = 0.7
+    return v.tolist()
+
+
+def densify(me, max_len=0.35, rounds=3):
+    """Split long edges so big flat faces (the diamonds on the column, the platform) get
+    vertices in the middle too; per-vertex occlusion from a crease at a corner would otherwise
+    shade the whole face."""
+    b = bmesh.new()
+    b.from_mesh(me)
+    for _ in range(rounds):
+        long = [e for e in b.edges if e.calc_length() > max_len]
+        if not long:
+            break
+        bmesh.ops.subdivide_edges(b, edges=long, cuts=1, use_grid_fill=False)
+        bmesh.ops.triangulate(b, faces=[f for f in b.faces if len(f.verts) > 4])
+    b.to_mesh(me)
+    b.free()
+    me.calc_loop_triangles()
+
+
+def bake_ao(scene, objs, samples, distance):
+    """Ambient occlusion into a float attribute _AO on every mesh, all parts occluding each other.
+
+    Baked as emission from an Ambient Occlusion shader node, which honours the reach (a plain
+    AO bake looks across the whole carousel and greys the column under the canopy). Many shells
+    in the model face inwards (harmless in Cycles, which shades both sides), so the bake runs
+    twice, once with every face flipped, and keeps the more open side of each vertex.
+    """
+    scene.render.engine = 'CYCLES'
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = 4
+    scene.world = bpy.data.worlds.new('AO world')
+    scene.render.bake.target = 'VERTEX_COLORS'
+
+    mat = bpy.data.materials.new('AO bake')
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = samples
+    ao.inputs['Distance'].default_value = distance
+    em = nt.nodes.new('ShaderNodeEmission')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(ao.outputs['AO'], em.inputs['Color'])
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+
+    meshes = [o for o in objs if o.type == 'MESH']
+    for o in meshes:
+        if o.name.startswith(('base', 'turn_skirt', 'turn_turntable', 'turn_pavilion', 'turn_frieze')):
+            n0 = len(o.data.loop_triangles)
+            densify(o.data)
+            log("densify", o.name, n0, "->", len(o.data.loop_triangles))
+    keep_active = {o: (o.data.color_attributes.active_color_name if o.data.color_attributes.active_color else None)
+                   for o in meshes}
+    keep_mats = {o: list(o.data.materials) for o in meshes}
+    for o in meshes:
+        if len(o.data.materials) == 0:
+            o.data.materials.append(mat)
+        for i in range(len(o.data.materials)):
+            o.data.materials[i] = mat
+    vl = scene.view_layers[0]
+    for o in vl.objects:
+        o.select_set(o in meshes)
+    vl.objects.active = meshes[0]
+    results = {o: [] for o in meshes}
+    for side in (0, 1):
+        for o in meshes:
+            if side:
+                flip(o.data)
+            a = o.data.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT')
+            o.data.color_attributes.active_color = a
+        bpy.ops.object.bake(type='EMIT')
+        for o in meshes:
+            me = o.data
+            a = me.color_attributes['AO']
+            col = [0.0] * (4 * len(me.vertices))
+            a.data.foreach_get('color', col)
+            results[o].append(col[0::4])
+            me.color_attributes.remove(a)
+            if side:
+                flip(me)
+        log("ao side", side, "baked")
+    for o in meshes:
+        me = o.data
+        for i, m in enumerate(keep_mats[o]):
+            me.materials[i] = m
+        if not keep_mats[o]:
+            me.materials.clear()
+        vals = fill_buried(me, [max(x, y) for x, y in zip(*results[o])])
+        f = me.attributes.new('_AO', 'FLOAT', 'POINT')
+        f.data.foreach_set('value', vals)
+        if keep_active[o]:
+            me.color_attributes.active_color = me.color_attributes[keep_active[o]]
+        n = max(len(vals), 1)
+        log("ao", o.name, len(vals), "verts, mean", round(sum(vals) / n, 3), "p10", round(sorted(vals)[n // 10], 3) if vals else None)
+
+
+def signed_volume(me):
+    me.calc_loop_triangles()
+    v = me.vertices
+    s = 0.0
+    for t in me.loop_triangles:
+        a, b, c = (v[i].co for i in t.vertices)
+        s += a.dot(b.cross(c))
+    return s / 6.0
+
+
+def bake_thin(scene, objs, samples, distance):
+    """How thin each rabbit is around each vertex (attribute _THIN, 1 = thin), for the light that
+    comes through the ears and legs in Cycles (subsurface plus the apricot panels behind).
+
+    Cycles ambient occlusion traced into the body ("inside", own object only): a ray that meets
+    the far side within `distance` is occluded, so 1 - AO is high where the body is thin.
+    """
+    rabbits = [o for o in objs if o.type == 'MESH' and o.name.startswith('rabbit_')]
+    if not rabbits:
+        return
+    mat = bpy.data.materials.new('Thin bake')
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = samples
+    ao.inside = True
+    ao.only_local = True
+    ao.inputs['Distance'].default_value = distance
+    em = nt.nodes.new('ShaderNodeEmission')
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(ao.outputs['AO'], em.inputs['Color'])
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+
+    keep_mats = {o: list(o.data.materials) for o in rabbits}
+    keep_active = {o: (o.data.color_attributes.active_color_name if o.data.color_attributes.active_color else None)
+                   for o in rabbits}
+    flipped = set()
+    for o in rabbits:
+        vol = signed_volume(o.data)
+        if vol < 0:  # inside-out shells would trace out of the body instead of through it
+            flip(o.data)
+            flipped.add(o)
+        for i in range(len(o.data.materials)):
+            o.data.materials[i] = mat
+        a = o.data.color_attributes.new('THIN', 'FLOAT_COLOR', 'POINT')
+        o.data.color_attributes.active_color = a
+    vl = scene.view_layers[0]
+    for o in vl.objects:
+        o.select_set(o in rabbits)
+    vl.objects.active = rabbits[0]
+    bpy.ops.object.bake(type='EMIT')
+    for o in rabbits:
+        me = o.data
+        a = me.color_attributes['THIN']
+        col = [0.0] * (4 * len(me.vertices))
+        a.data.foreach_get('color', col)
+        me.color_attributes.remove(a)
+        if o in flipped:
+            flip(me)
+        for i, m in enumerate(keep_mats[o]):
+            me.materials[i] = m
+        vals = [min(1.0, max(0.0, 1.0 - x)) for x in col[0::4]]
+        f = me.attributes.new('_THIN', 'FLOAT', 'POINT')
+        f.data.foreach_set('value', vals)
+        if keep_active[o]:
+            me.color_attributes.active_color = me.color_attributes[keep_active[o]]
+        n = max(len(vals), 1)
+        srt = sorted(vals)
+        log("thin", o.name, "flipped" if o in flipped else "", "p10/50/90",
+            round(srt[n // 10], 3), round(srt[n // 2], 3), round(srt[9 * n // 10], 3))
+
+
+bake_ao(exp, export_objs, int(os.environ.get('AO_SAMPLES', 16)), float(os.environ.get('AO_DISTANCE', 1.0)))
+bake_thin(exp, export_objs, int(os.environ.get('THIN_SAMPLES', 32)), float(os.environ.get('THIN_DISTANCE', 0.4)))
+glb = os.path.join(out_dir, f'rabbit-{only_seat.zfill(2)}-raw.glb' if only_seat else 'carousel-raw.glb')
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False, use_active_scene=True, export_apply=False,
                           export_yup=True, export_cameras=False, export_lights=False, export_materials='EXPORT',
                           export_vertex_color='MATERIAL', export_normals=True, export_texcoords=False, export_extras=False,
-                          export_animations=False, export_skins=False, export_morph=False)
-with open(os.path.join(out_dir, 'carousel-meta.json'), 'w') as f:
-    json.dump(meta, f, indent=2, ensure_ascii=False)
+                          export_animations=False, export_skins=False, export_morph=False, export_attributes=True)
+if not only_seat:
+    with open(os.path.join(out_dir, 'carousel-meta.json'), 'w') as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
 log("wrote", glb, os.path.getsize(glb))
 print("VmHWM", [l.strip() for l in open('/proc/self/status') if l.startswith('VmHWM')])

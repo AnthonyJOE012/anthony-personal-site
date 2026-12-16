@@ -1,11 +1,11 @@
 {
   "source": "LaRonde-III.blend (12-15 upload), scene La Ronde III",
   "ratios": {
-    "static": 0.12,
+    "static": 0.15,
     "turn": 0.07,
-    "seat": 0.1
+    "seat": 0.22
   },
-  "total_tris": 291788,
+  "total_tris": 488379,
   "camera": {
     "name": "01 Portrait",
     "position": [

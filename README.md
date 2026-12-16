@@ -50,15 +50,21 @@ src/
     global-not-found.tsx     404 页
   views/                     每个页面的内容和样式（*.module.css）
   components/                通用部件：< back、中英切换、复制邮箱
-    carousel/                首页 3D 木马（场景、转动、卡片、圆点）
+    carousel/                首页 3D 木马（场景、转动、卡片、圆点）；studio.ts 是 blend 里的影棚光，
+                             materials.ts 是兔子（透光硅胶）和红丝绸的材质
+    rabbit/                  contact 页的 3D 兔子（木马上的 11 号兔子单独拿出来）
   data/                      项目列表、craft 列表、联系方式、木马相机数据
   i18n/ui.ts                 中英界面文字和 /zh 路径工具
   styles/
     tokens.css               颜色、间距、字号（按 1920 宽的 Figma 等比缩放，手机按 402 宽）
     global.css               基础样式、带红块的链接
 public/
-  models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 1.7 MB）
+  models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 3.7 MB）
+  models/rabbit-11.glb       contact 页的兔子（约 250 KB）
+  env/studio.hdr             从 blend 烘焙的影棚环境光（不含 01 主灯，主灯在代码里）
 tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本
+tools/model/attrs8.mjs       把烘焙的 _AO、_THIN 存成 1 字节
+tools/model/strip-pole.mjs   单独展示的兔子去掉穿杆的铜件和金环
 ```
 
 ## 3D 模型怎么重新导出
@@ -66,10 +72,19 @@ tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本
 模型源文件是 `LaRonde-III.blend`（不放进仓库）。在装了 `bpy` 的 Python 里：
 
 ```
+npm i --no-save @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
+OPT="--compress meshopt --texture-compress false --simplify false --flatten false --join false --instance false --palette false"
+
+# 木马
 python -I tools/model/export_web.py -- LaRonde-III.blend model-out/
-npx @gltf-transform/cli optimize model-out/carousel-raw.glb public/models/carousel.glb \
-  --compress meshopt --texture-compress false --simplify false \
-  --flatten false --join false --instance false --palette false
+node tools/model/attrs8.mjs model-out/carousel-raw.glb model-out/carousel-8.glb
+npx @gltf-transform/cli optimize model-out/carousel-8.glb public/models/carousel.glb $OPT
+
+# contact 页的兔子（11 号，减面比例 0.5，烘焙更细）
+ONLY_SEAT=11 AO_SAMPLES=24 AO_DISTANCE=0.6 python -I tools/model/export_web.py -- LaRonde-III.blend model-out/ 0.15 0.07 0.5
+node tools/model/strip-pole.mjs model-out/rabbit-11-raw.glb model-out/rabbit-11-s.glb
+node tools/model/attrs8.mjs model-out/rabbit-11-s.glb model-out/rabbit-11-8.glb
+npx @gltf-transform/cli optimize model-out/rabbit-11-8.glb public/models/rabbit-11.glb $OPT
 ```
 
-脚本会去掉影棚灯和地台、关掉 Bore 和细分、按材质合并转动部分、12 只兔子各自分开，并写出 `carousel-meta.json`（放进 `src/data/`）。
+脚本会去掉影棚灯和地台、关掉 Bore 和细分、按材质合并转动部分、12 只兔子各自分开，并写出 `carousel-meta.json`（放进 `src/data/`）。导出前会用 Cycles 给每个顶点烘焙两样东西：`_AO`（环境光遮蔽，1 m 范围，柱子和地台的大平面先加密再烘焙）和兔子的 `_THIN`（往身体里面打 AO 量出来的薄厚，耳朵和腿接近 1），网页里用它们压暗缝隙、让薄的地方透出杏色光。

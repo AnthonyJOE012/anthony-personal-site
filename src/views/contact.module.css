@@ -1,5 +1,7 @@
 /* rows at y 330, 452, 574, 696; the small address sits on the big word's baseline, 28 px to its right */
 .list {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: calc(11 * var(--u));

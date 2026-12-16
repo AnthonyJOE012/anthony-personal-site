@@ -1,17 +1,20 @@
 'use client';
 /*
-  The 3D carousel: the La Ronde model, its camera from Blender ("01 Portrait"), three lights
-  and a room environment. Renders only when something moves (frameloop "demand").
+  The 3D carousel: the La Ronde model, its camera from Blender ("01 Portrait") and the Blender
+  photo studio (a Cycles panorama for the soft light plus the main softbox as the one shadow
+  light, see studio.ts). Renders only when something moves (frameloop "demand").
 */
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { projects } from '../../data/projects';
 import type { Rig, RabbitRect } from './controller';
 import { bob, camera as cameraMeta, seats, spring } from './rig';
+import { CAROUSEL_RABBIT, createRabbitUniforms, prepareMaterials, updateRabbitUniforms } from './materials';
+import { EXPOSURE, KEY, STUDIO_HDR } from './studio';
 
 /** How far a rabbit rises when hovered (model units; a seat is about 5.4 from the pole). */
 const LIFT = 0.2;
@@ -53,43 +56,48 @@ function CameraRig() {
   return null;
 }
 
-function Environment() {
+/** The studio panorama as image-based light (not as background: the page stays white). */
+function StudioEnvironment({ url }: { url: string }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
+  const hdr = useLoader(HDRLoader, url);
   useLayoutEffect(() => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = pmrem.fromScene(room, 0.04);
+    const target = pmrem.fromEquirectangular(hdr);
     scene.environment = target.texture;
     scene.environmentIntensity = 1;
-    room.dispose();
     pmrem.dispose();
     return () => {
       scene.environment = null;
       target.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, hdr]);
   return null;
 }
 
-/** Material fixes found by comparing with the Cycles render. */
-function fixMaterial(material: THREE.Material) {
-  const m = material as THREE.MeshPhysicalMaterial;
-  // the exported anisotropy has no tangents and turns the red stripes of the poles white
-  if ('anisotropy' in m && m.anisotropy) m.anisotropy = 0;
-  // transmission shows the white page through the silk instead of the light
-  if ('transmission' in m && m.transmission) m.transmission = 0;
-  if (m.name.startsWith('Rosee')) {
-    m.color = new THREE.Color(0.45, 0.45, 0.46);
-    m.roughness = 0.5;
-    m.sheen = 0;
-    m.clearcoat = 0.05;
-  }
-  if (m.name.startsWith('Grenadine')) {
-    m.transparent = true;
-    m.opacity = 0.9;
-    m.side = THREE.DoubleSide;
-  }
+/** "01 Main softbox": a 5 m disc, so its shadows are soft. */
+function KeyLight({ shadows }: { shadows: boolean }) {
+  const position = useMemo(() => KEY.direction.clone().multiplyScalar(22).toArray(), []);
+  return (
+    <directionalLight
+      color={KEY.color}
+      intensity={KEY.intensity}
+      position={position}
+      castShadow={shadows}
+      shadow-mapSize={[1024, 1024]}
+      shadow-camera-left={-9.5}
+      shadow-camera-right={9.5}
+      shadow-camera-top={9.5}
+      shadow-camera-bottom={-9.5}
+      shadow-camera-near={8}
+      shadow-camera-far={38}
+      shadow-bias={-0.0004}
+      shadow-normalBias={0.02}
+      shadow-radius={14}
+      shadow-blurSamples={20}
+    />
+  );
 }
 
 /** Corners of the bounding box of everything under node, in node's own space. */
@@ -126,6 +134,7 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);
+  const rabbitUniforms = useMemo(() => createRabbitUniforms(CAROUSEL_RABBIT), []);
 
   const parts = useMemo(() => {
     const root = gltf.scene;
@@ -134,8 +143,8 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
       if (!mesh.isMesh) return;
       mesh.castShadow = shadows;
       mesh.receiveShadow = shadows;
-      (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(fixMaterial);
     });
+    prepareMaterials(root, rabbitUniforms, CAROUSEL_RABBIT);
     const turn = root.getObjectByName('turn');
     if (!turn) throw new Error('carousel.glb has no "turn" node');
     const seatParts = seats.map((seat) => {
@@ -148,7 +157,7 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
       return { part, corners: localCorners(part.node) };
     });
     return { root, turn, seatParts, rabbits };
-  }, [gltf, shadows]);
+  }, [gltf, shadows, rabbitUniforms]);
 
   // projection helpers handed to the DOM side
   const scratch = useMemo(() => new THREE.Vector3(), []);
@@ -185,6 +194,7 @@ function Model({ rig, url, shadows, onReady }: ModelProps) {
 
   const announced = useRef(false);
   useFrame((state, delta) => {
+    updateRabbitUniforms(rabbitUniforms, camera);
     // after a pause the first delta is the whole pause; slow frames are capped so nothing jumps
     const dt = delta > 0.25 ? 1 / 60 : Math.min(delta, 0.1);
     let moving = false;
@@ -241,54 +251,47 @@ const CAMERA_PROPS = {
   far: 200,
   fov: cameraMeta.fov_vertical_deg_at_4x3,
 };
+// Opaque on the white page, so the silk can tint what is behind it (see materials.ts).
 const GL_PROPS = {
   antialias: true,
-  alpha: true,
+  alpha: false,
   powerPreference: 'high-performance' as const,
   toneMapping: THREE.NeutralToneMapping,
-  toneMappingExposure: 0.78,
+  toneMappingExposure: EXPOSURE,
 };
 
 export interface CarouselSceneProps {
   rig: Rig;
   modelUrl: string;
+  envUrl?: string;
   shadows?: boolean;
   onReady: () => void;
   className?: string;
 }
 
-export default function CarouselScene({ rig, modelUrl, shadows = true, onReady, className }: CarouselSceneProps) {
+export default function CarouselScene({
+  rig,
+  modelUrl,
+  envUrl = STUDIO_HDR,
+  shadows = true,
+  onReady,
+  className,
+}: CarouselSceneProps) {
   return (
     <Canvas
       className={className}
       frameloop="demand"
       dpr={[1, 2]}
-      shadows={shadows ? 'percentage' : false}
+      shadows={shadows ? 'variance' : false}
       gl={GL_PROPS}
       camera={CAMERA_PROPS}
       aria-hidden="true"
     >
+      <color attach="background" args={['#ffffff']} />
       <CameraRig />
-      <Environment />
-      <directionalLight
-        color={0xfff2f2}
-        intensity={1.9}
-        position={[-6, 12, 8]}
-        castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
-        shadow-camera-near={1}
-        shadow-camera-far={40}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.02}
-        shadow-radius={4}
-      />
-      <directionalLight color={0xfff2de} intensity={0.9} position={[7, 8, 6]} />
-      <directionalLight color={0xffe6de} intensity={1.2} position={[1, 8, -11]} />
+      <KeyLight shadows={shadows} />
       <Suspense fallback={null}>
+        <StudioEnvironment url={envUrl} />
         <Model rig={rig} url={modelUrl} shadows={shadows} onReady={onReady} />
       </Suspense>
     </Canvas>

@@ -1,0 +1,41 @@
+/*
+  The contact rabbit. Figma: a rabbit picture bleeding off the right and the bottom of the frame
+  behind the links. Desktop: the canvas runs from x = 600 to the right edge and down to the
+  bottom of the page; mobile: the 336 x 378 box under the links.
+*/
+.rabbit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: calc(1320 * var(--u));
+  height: max(100%, calc(1080 * var(--u)));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+
+.rabbit[data-ready] {
+  opacity: 1;
+}
+
+.canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+@media (max-width: 899px) {
+  .rabbit {
+    top: calc(480 * var(--m));
+    right: auto;
+    left: calc(33 * var(--m));
+    width: calc(336 * var(--m));
+    height: calc(378 * var(--m));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rabbit {
+    transition: none;
+  }
+}

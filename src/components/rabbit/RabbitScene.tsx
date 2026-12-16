@@ -13,10 +13,14 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { prepareMaterials, updateRabbitUniforms, type RabbitLook } from '../carousel/materials';
 import { EXPOSURE, KEY, STUDIO_HDR, type PanelLight } from '../carousel/studio';
+import { addEyeGlow, type EyeGlowLook } from './eyeGlow';
 
 /** Close up: less scatter than on the carousel, so the body keeps its shape, and more warm light
  * through the ears and legs. */
 const LOOK: RabbitLook = { scatter: 0.12, rim: 0.35, panels: 0.5, eye: 1.4, thin: 0.35, under: 0.55, albedo: 0.6 };
+
+/** The soft red haze round the eye, like a Gaussian blur of the painted red. */
+const EYE_GLOW: EyeGlowLook = { color: '#ff1a1a', opacity: 0.55, spread: 2.6 };
 
 /**
  * Warm panels for the close-up (rabbit space, metres): one behind the rabbit and low, shining
@@ -109,7 +113,9 @@ function Rabbit({ url, tilt, pointer, onReady }: RabbitProps) {
   // once per model, however often this runs (React runs it twice in development)
   const { root, uniforms } = useMemo(() => {
     const scene = gltf.scene;
-    return { root: scene, uniforms: prepareMaterials(scene, LOOK, PANELS) };
+    const prepared = { root: scene, uniforms: prepareMaterials(scene, LOOK, PANELS) };
+    addEyeGlow(scene, EYE_GLOW);
+    return prepared;
   }, [gltf]);
   const turn = useRef<THREE.Group>(null);
   const motion = useRef({ yaw: 0, pitch: 0, vyaw: 0, vpitch: 0 });

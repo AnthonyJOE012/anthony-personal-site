@@ -1,21 +1,27 @@
-/* rows at y 330, 452, 574, 696; the small address sits on the big word's baseline, 28 px to its right */
+/*
+  Rows at y 330, 452, 574, 696 (122 apart). The small address starts 28 px to the right of
+  the big word and sits 4 px above its baseline, as placed in the Figma frame.
+*/
 .list {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: calc(11 * var(--u));
+  gap: calc(11.6 * var(--u));
   margin-top: calc(265 * var(--u));
 }
 
 .row {
   display: flex;
   align-items: baseline;
-  gap: calc(28 * var(--u));
+  /* 28 px, plus the tracking the browser adds after the big word's last letter */
+  gap: calc(32.3 * var(--u));
 }
 
 /* Figma: the address is grey and turns black while its word is hovered ("email copy", hover) */
 .detail {
+  position: relative;
+  top: calc(-4 * var(--u));
   font-size: var(--fs-caption);
   color: var(--muted);
   transition: color var(--t-mark) var(--ease-out);

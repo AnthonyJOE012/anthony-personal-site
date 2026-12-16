@@ -1,9 +1,17 @@
 /*
-  Figma sidebar of work, craft and the project pages: groups with a heading and a list.
+  Figma sidebar of work and craft: groups with a heading and a list.
   An item is a link, the current page (red block, not a link) or "soon" (grey, not a link).
 */
 import Link from 'next/link';
 import styles from './subpage.module.css';
+
+/*
+  A label with no Chinese in it ("3D · La Ronde") says lang="en", so on a Chinese page it
+  keeps the red block made for Latin letters (see .link in global.css).
+*/
+function labelLang(label: string): 'en' | undefined {
+  return /[\u2e80-\u9fff\uff00-\uffef]/.test(label) ? undefined : 'en';
+}
 
 export interface SidebarItem {
   key: string;
@@ -28,15 +36,17 @@ export default function Sidebar({ label, groups }: { label: string; groups: Side
             {group.items.map((item) => (
               <li key={item.key}>
                 {item.current ? (
-                  <span className="link is-current" aria-current="page">
+                  <span className="link is-current" aria-current="page" lang={labelLang(item.label)}>
                     {item.label}
                   </span>
                 ) : item.href ? (
-                  <Link className="link" href={item.href}>
+                  <Link className="link" href={item.href} lang={labelLang(item.label)}>
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="link is-soon">{item.label}</span>
+                  <span className="link is-soon" lang={labelLang(item.label)}>
+                    {item.label}
+                  </span>
                 )}
               </li>
             ))}

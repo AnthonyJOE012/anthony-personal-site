@@ -29,6 +29,27 @@
   right: calc(80 * var(--u));
 }
 
+/*
+  Chinese (Figma zh / index): greeting and menu at 0.8 of the Latin size (25.6), placed as
+  in the frame. Greeting from y 77 with lines 1.2 apart; menu rows at y 72, 107, 143, 178
+  with the right edge at x 1831. The language toggle stays where it is.
+  Desktop only: there is no Chinese phone frame yet.
+*/
+@media (min-width: 900px) {
+  .greeting:lang(zh) {
+    top: calc(77 * var(--u));
+    font-size: calc(25.6 * var(--u));
+    line-height: 1.2;
+  }
+
+  .menu:lang(zh) {
+    top: calc(72 * var(--u));
+    right: calc(89 * var(--u));
+    gap: calc(5.89 * var(--u));
+    font-size: calc(25.6 * var(--u));
+  }
+}
+
 @media (max-width: 899px) {
   .home {
     --u: calc(0.6 * var(--m));

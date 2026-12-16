@@ -1,0 +1,230 @@
+/*
+  Home carousel. Positions come from the Figma index frames:
+  desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
+  mobile 402 x 874 — carousel 366 x 240.8 at (18, 374), dots row at (75, 659).
+  The parent decides the frame: .hc fills the nearest positioned ancestor.
+*/
+.hc {
+  --hc-dot: var(--u);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* progress dots: 10 px black, 16 px on hover with the project name below, 26 px red when current */
+.hc-dots {
+  position: absolute;
+  top: calc(67 * var(--u));
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.hc-dot {
+  position: relative;
+  display: grid;
+  width: calc(36 * var(--hc-dot));
+  height: calc(36 * var(--hc-dot));
+  place-items: center;
+}
+
+.hc-dot::before {
+  content: "";
+  width: calc(10 * var(--hc-dot));
+  height: calc(10 * var(--hc-dot));
+  border-radius: 50%;
+  background: var(--ink);
+  transition:
+    width var(--t-dot) var(--ease-out),
+    height var(--t-dot) var(--ease-out),
+    background-color var(--t-dot) var(--ease-out);
+}
+
+.hc-dot:hover::before,
+.hc-dot:focus-visible::before {
+  width: calc(16 * var(--hc-dot));
+  height: calc(16 * var(--hc-dot));
+}
+
+.hc-dot[aria-current="true"]::before {
+  width: calc(26 * var(--hc-dot));
+  height: calc(26 * var(--hc-dot));
+  background: var(--accent);
+}
+
+.hc-dot:focus-visible {
+  outline: none;
+}
+
+.hc-dot__label {
+  position: absolute;
+  top: calc(44 * var(--hc-dot));
+  left: 50%;
+  font-size: calc(20 * var(--hc-dot));
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--t-dot) var(--ease-out);
+  pointer-events: none;
+}
+
+.hc-dot:hover .hc-dot__label,
+.hc-dot:focus-visible .hc-dot__label {
+  opacity: 1;
+}
+
+/* the 3D view */
+.hc-stage {
+  position: absolute;
+  top: calc(224 * var(--u));
+  /* x = 382 in the 1920 frame: centred, 1 px right of the middle */
+  left: calc(50% - 578 * var(--u));
+  width: calc(1158 * var(--u));
+  height: calc(762 * var(--u));
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hc-stage[data-mode="3d"] {
+  cursor: grab;
+}
+
+.hc-stage[data-over="rabbit"] {
+  cursor: pointer;
+}
+
+.hc-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.hc-poster,
+.hc-canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hc-poster {
+  object-fit: cover;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.hc-stage[data-ready] .hc-poster {
+  opacity: 0;
+}
+
+.hc-canvas {
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.hc-canvas.is-ready {
+  opacity: 1;
+}
+
+/*
+  Project card (Figma "project panel", 363 x 225): its left edge sits on the rabbit's centre,
+  its bottom 54 px below the rabbit's top; it rises 14 px while fading in (0.22 s ease out).
+  The script moves .hc-card to the card's top-left corner.
+*/
+.hc-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.hc-card__panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: calc(363 * var(--u));
+  height: calc(225 * var(--u));
+  /* not quite opaque: Chrome's occlusion culling otherwise blanks part of the 3D canvas */
+  background: rgb(255 255 255 / 0.99);
+  color: var(--ink);
+  font-size: calc(20 * var(--u));
+  line-height: calc(23 * var(--u));
+  opacity: 0;
+  transform: translateY(calc(14 * var(--u)));
+  transition:
+    opacity var(--t-card) var(--ease-out),
+    transform var(--t-card) var(--ease-out);
+}
+
+.hc-card.is-open .hc-card__panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hc-card__thumb {
+  position: absolute;
+  top: calc(17 * var(--u));
+  left: calc(18 * var(--u));
+  width: calc(190 * var(--u));
+  height: calc(190 * var(--u));
+  background: var(--placeholder);
+}
+
+.hc-card__title,
+.hc-card__line,
+.hc-card__num {
+  position: absolute;
+  left: calc(223 * var(--u));
+}
+
+.hc-card__title {
+  top: calc(17 * var(--u));
+  white-space: pre-line;
+}
+
+.hc-card__line {
+  top: calc(98 * var(--u));
+  width: calc(124 * var(--u));
+  color: var(--muted);
+}
+
+.hc-card__num {
+  top: calc(172 * var(--u));
+  font-size: calc(32 * var(--u));
+  line-height: 1.15;
+}
+
+@media (max-width: 899px) {
+  .hc {
+    --hc-dot: var(--m);
+  }
+
+  .hc-dots {
+    top: calc(659 * var(--m));
+  }
+
+  .hc-stage {
+    top: calc(374 * var(--m));
+    left: calc(50% - 183 * var(--m));
+    width: calc(366 * var(--m));
+    height: calc(240.8 * var(--m));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-dot::before,
+  .hc-dot__label,
+  .hc-card__panel,
+  .hc-poster,
+  .hc-canvas {
+    transition: none;
+  }
+}

@@ -1,0 +1,28 @@
+---
+/* Figma "language toggle": EN/中, the current language black, the other grey; links to the same page. */
+import { switchLocalePath } from '../i18n/ui';
+
+const locale = Astro.currentLocale === 'zh' ? 'zh' : 'en';
+const other = locale === 'zh' ? 'en' : 'zh';
+const href = switchLocalePath(Astro.url.pathname, other);
+const { class: className } = Astro.props;
+---
+
+<a class:list={['lang', className]} href={href} hreflang={other === 'zh' ? 'zh-CN' : 'en'}>
+  <span class:list={[{ 'is-on': locale === 'en' }]}>EN</span>/<span class:list={[{ 'is-on': locale === 'zh' }]}>中</span>
+  <span class="visually-hidden">{locale === 'zh' ? 'Switch to English' : '切换到中文'}</span>
+</a>
+
+<style>
+  .lang {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .is-on {
+    color: var(--ink);
+  }
+  .lang:hover span:not(.is-on) {
+    color: var(--ink);
+    transition: color var(--t-dot) var(--ease-out);
+  }
+</style>

@@ -1,0 +1,56 @@
+/*
+  The seven projects on the carousel, in the order of the progress dots.
+  seat: the rabbit (Blender seat empty) that carries the project. With project 01 in front,
+  02–04 are the rabbits to its left and 05–07 come round from the right, as in the Figma states.
+  cardTitle keeps the line breaks of the Figma card.
+*/
+export type Locale = 'en' | 'zh';
+
+export interface Project {
+  num: string;
+  slug: string | null;
+  seat: string;
+  title: Record<Locale, string>;
+  cardTitle: Record<Locale, string>;
+  line: Record<Locale, string>;
+}
+
+export const projects: Project[] = [
+  {
+    num: '01',
+    slug: 'meeting-follow-up-agent',
+    seat: 'seat_04',
+    title: { en: 'Meeting Follow-up Agent', zh: '会后跟进 Agent' },
+    cardTitle: { en: 'Meeting\nFollow-up\nAgent', zh: '会后跟进\nAgent' },
+    line: { en: 'Follow-ups that ask before they send.', zh: '发出去之前，先问你一声。' },
+  },
+  {
+    num: '02',
+    slug: 'ai-shopping-agent',
+    seat: 'seat_03',
+    title: { en: 'AI Shopping Agent', zh: 'AI 购物 Agent' },
+    cardTitle: { en: 'AI\nShopping\nAgent', zh: 'AI 购物\nAgent' },
+    line: { en: 'Shows why it picked, before you pay.', zh: '付款之前，先告诉你为什么选它。' },
+  },
+  {
+    num: '03',
+    slug: 'live-task-list',
+    seat: 'seat_02',
+    title: { en: 'Live Task List', zh: '实时任务清单' },
+    cardTitle: { en: 'Live\nTask\nList', zh: '实时\n任务清单' },
+    line: { en: 'What the agent is doing, while it works.', zh: 'Agent 在做什么，边做边给你看。' },
+  },
+  ...['04', '05', '06', '07'].map((num, i) => ({
+    num,
+    slug: null,
+    seat: ['seat_01', 'seat_07', 'seat_06', 'seat_05'][i],
+    title: { en: '[Project title]', zh: '[项目名]' },
+    cardTitle: { en: '[Project\ntitle]', zh: '[项目名]' },
+    line: { en: '[One line about the project]', zh: '[一句话介绍项目]' },
+  })),
+];
+
+export function projectHref(p: Project, locale: Locale): string {
+  const base = locale === 'zh' ? '/zh' : '';
+  return p.slug ? `${base}/work/${p.slug}/` : `${base}/work/`;
+}

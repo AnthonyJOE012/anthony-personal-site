@@ -1,21 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Home from '../../views/Home.astro';
 ---
 
 <Base title="Anthony">
-  <main class="scaffold">
-    <p>你好，<br />我是 anthony！</p>
-    <p class="note">项目骨架。页面接下来补上。</p>
-  </main>
+  <Home />
 </Base>
-
-<style>
-  .scaffold {
-    padding: var(--page-y) var(--page-x);
-  }
-  .note {
-    margin-top: var(--gap-block);
-    color: var(--muted);
-    font-size: var(--fs-caption);
-  }
-</style>

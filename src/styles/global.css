@@ -17,6 +17,10 @@ html {
   text-size-adjust: 100%;
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
@@ -119,11 +123,16 @@ ol {
   transition: width var(--t-mark) var(--ease-out);
 }
 
-a.link:hover::before,
-button.link:hover::before,
+.link:is([data-pressed], :focus-visible, [aria-selected="true"])::before,
 .link.is-current::before,
 .link[aria-current="page"]::before {
   width: 100%;
+}
+
+@media (hover: hover) {
+  :is(a, button, [cmdk-item]).link:hover::before {
+    width: 100%;
+  }
 }
 
 @media (hover: none) {
@@ -150,9 +159,61 @@ button.link:hover::before,
   font-size: var(--fs-caption);
 }
 
+/* Only siblings within the visible page or the open menu share emphasis. */
+:where(main, dialog) :is(a:not(.hc-card), button:not([data-portrait]), [cmdk-item]) {
+  transition: translate 160ms var(--ease-out), color var(--t-dot) var(--ease-out);
+}
+
+:is(main, dialog):has(:is([data-pressed], :focus-visible):is(a, button:not([data-portrait]), [cmdk-item]))
+  :is(a:not(.hc-card), button:not([data-portrait]), [cmdk-item]):not([data-pressed], :focus-visible),
+:is(main, dialog):has(:is([data-pressed], :focus-visible)) a[hreflang]:not([data-pressed], :focus-visible) span {
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  :is(main, dialog):has(:is(a:not(.hc-card), button:not([data-portrait]), [cmdk-item]):hover)
+    :is(a:not(.hc-card), button:not([data-portrait]), [cmdk-item]):not(:hover),
+  main:has(:is(a, button):hover) a[hreflang]:not(:hover) span {
+    color: var(--muted);
+  }
+}
+
+/* Dots retain their current red marker and the carousel's size and label animations. */
+main .hc-dot:not([aria-current])::before {
+  background-color: currentColor;
+}
+
+.cursor-dot {
+  position: fixed;
+  z-index: 10000;
+  top: 0;
+  left: 0;
+  width: clamp(16px, 1.71875vw, 33px);
+  aspect-ratio: 1;
+  margin: 0;
+  background: url('/cursor-dot.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+.cursor-dot.is-small {
+  scale: 0.36;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-dot {
+    transition: scale var(--t-dot) var(--ease-out);
+  }
+}
+
+html:has(.cursor-dot:not([hidden])),
+html:has(.cursor-dot:not([hidden])) body *:not(input, textarea, [contenteditable]) {
+  cursor: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .link::before {
-    transition: none;
+  .link::before,
+  :is(main, dialog) :is(a, button, [cmdk-item]) {
+    transition: none !important;
   }
 
   html:focus-within {

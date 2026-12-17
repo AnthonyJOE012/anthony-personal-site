@@ -10,7 +10,8 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 - three.js 0.187 + React Three Fiber 9 + drei 10：首页 3D 木马
 - 首页先显示与当前项目匹配的静态首帧；模型和影棚图的原始文件与 gzip 版本并行下载，3D 第一帧就绪后淡入。无 WebGL、reduced motion、Save-Data 或资源加载失败时继续显示静态图
 - [Motion](https://motion.dev) 15（原 Framer Motion）：页面里的动效，`import { motion } from 'motion/react'`
-- cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已装好，还没用上
+- cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已经用在页面里
+- 全站交互：黑点光标；鼠标靠近时按钮跟随；悬停、按下或键盘聚焦一个按钮时，同一页其它可交互控件变灰；work / craft 侧栏锚点平滑滚动
 - 原生 CSS 变量 + CSS Modules：`src/styles/tokens.css` 对应 Figma 的 site 变量和文字样式，每个页面一个 `.module.css`
 
 ## 常用命令
@@ -53,8 +54,12 @@ src/
     (zh)/zh/                 中文页，网址前缀 /zh/
       layout.tsx             中文页共用的 <html lang="zh-CN">
     global-not-found.tsx     404 页
-  views/                     每个页面的内容和样式（*.module.css）
+  views/                     每个页面的内容和样式（*.module.css）；FlowingBio.tsx 用 Pretext
+                             逐行绕开可拖动的照片
   components/                通用部件：< back、中英切换、复制邮箱
+    CommandMenu.tsx          ⌘F 菜单：搜索页面和项目、复制邮箱、切换语言
+    PointerEffects.tsx       黑点光标、按钮跟随鼠标、按下时的状态
+    SectionLink.tsx          侧栏锚点的滚动动画（不新增一条浏览器历史）
     carousel/                首页 3D 木马（场景、转动、卡片、圆点）；studio.ts 是 blend 里的影棚光，
                              materials.ts 是兔子（透光硅胶）和红丝绸的材质；木马会跟着鼠标轻轻转，
                              幅度是 CarouselScene.tsx 里的 FOLLOW_YAW（左右）和 FOLLOW_PITCH（上下）

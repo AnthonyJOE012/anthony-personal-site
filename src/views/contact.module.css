@@ -24,7 +24,7 @@
   top: calc(-4 * var(--u));
   font-size: var(--fs-caption);
   color: var(--muted);
-  transition: color var(--t-mark) var(--ease-out);
+  transition: color var(--t-mark) var(--ease-out), translate 160ms var(--ease-out);
 }
 
 .row > :is(a, button):hover + .detail,

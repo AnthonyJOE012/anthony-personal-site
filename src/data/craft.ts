@@ -32,7 +32,7 @@ export const craftGroups: CraftGroup[] = [
     key: 'components',
     title: { en: 'components', zh: '组件实验' },
     items: [
-      // opens the ⌘F menu once the menu is built
+      // Opens the site menu directly, without a corresponding demo block.
       { key: 'command-menu', title: { en: 'command menu', zh: '命令菜单' }, ready: false },
       { key: 'dialog', title: { en: 'dialog', zh: '对话框' }, ready: false },
       { key: 'tooltip', title: { en: 'tooltip', zh: '提示气泡' }, ready: false },

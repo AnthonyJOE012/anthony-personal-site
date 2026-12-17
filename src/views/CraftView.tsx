@@ -14,6 +14,7 @@ export default function CraftView({ locale }: { locale: Locale }) {
     items: g.items.map((item) => ({
       key: item.key,
       label: item.title[locale],
+      opensMenu: item.key === 'command-menu',
       href: item.ready ? `#${item.key}` : undefined,
     })),
   }));

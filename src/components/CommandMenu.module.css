@@ -1,0 +1,166 @@
+/* Figma 3864:957, 4186:1478 and 4022:1068. A short viewport scrolls the results only. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--scrim);
+  overflow: hidden;
+}
+
+.overlay[open] {
+  display: grid;
+  place-items: center;
+}
+
+.overlay::backdrop {
+  background: transparent;
+}
+
+.panel {
+  --unit: clamp(0.68px, var(--u), 1.25px);
+  --label: calc(32 * var(--unit));
+  --caption: calc(20 * var(--unit));
+  --row: calc(37 * var(--unit));
+  --heading: calc(23 * var(--unit));
+  --search: calc(55 * var(--unit));
+  --panel-height: calc(720 * var(--unit));
+  display: flex;
+  flex-direction: column;
+  width: calc(760 * var(--unit));
+  height: min(var(--panel-height), 100dvh - 32px);
+  padding: calc(24 * var(--unit)) calc(40 * var(--unit)) calc(23 * var(--unit));
+  gap: calc(37 * var(--unit));
+  background: var(--paper);
+  font-size: var(--label);
+  font-family: var(--font);
+  letter-spacing: var(--tracking);
+}
+
+.search {
+  display: flex;
+  flex: 0 0 var(--search);
+  align-items: baseline;
+  padding: calc(9 * var(--unit)) calc(15 * var(--unit)) 0 calc(26 * var(--unit));
+  gap: calc(10 * var(--unit));
+  border-radius: calc(14 * var(--unit));
+  background: var(--stage);
+}
+
+.search input,
+.search input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  line-height: var(--row);
+  letter-spacing: inherit;
+  color: var(--ink);
+  cursor: text;
+}
+
+.search input::placeholder,
+.search button {
+  opacity: 1;
+  color: var(--hint);
+}
+
+.search button {
+  font-size: calc(20 * var(--unit));
+  letter-spacing: var(--tracking);
+}
+
+.search button:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Room for the magnet to move without clipping text in the scrolling list. */
+  margin: -8px -12px;
+  padding: 8px 12px;
+}
+
+.list [cmdk-list-sizer],
+.group [cmdk-group-items] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(23 * var(--unit));
+}
+
+.group [cmdk-group-heading] {
+  height: var(--heading);
+  margin-bottom: calc(11 * var(--unit));
+  color: var(--muted);
+  font-size: var(--caption);
+  line-height: var(--heading);
+  letter-spacing: var(--tracking);
+}
+
+.group [cmdk-group-items] {
+  gap: calc(9 * var(--unit));
+}
+
+.group [cmdk-item] {
+  line-height: var(--row);
+  cursor: pointer;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .panel:lang(zh) {
+    --label: calc(25.6 * var(--unit));
+    --caption: calc(16 * var(--unit));
+    --panel-height: calc(723 * var(--unit));
+  }
+
+  .panel:lang(zh) .search {
+    padding-left: calc(32 * var(--unit));
+  }
+
+  .panel:lang(zh) [cmdk-item]::before {
+    top: calc(6 * var(--unit));
+    height: calc(24 * var(--unit));
+  }
+}
+
+@media (max-width: 899px) {
+  .panel {
+    --unit: min(var(--u), 1px);
+    --panel-height: calc(430.4 / 0.6 * var(--unit));
+    --row: calc(22 / 0.6 * var(--unit));
+    --heading: calc(14 / 0.6 * var(--unit));
+    --search: calc(32.8 / 0.6 * var(--unit));
+    width: calc(350 / 0.6 * var(--unit));
+  }
+
+  .search input {
+    font-size: max(16px, var(--label));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay[open] {
+    animation: reveal 150ms var(--ease-out);
+  }
+}
+
+@keyframes reveal {
+  from { opacity: 0; }
+}

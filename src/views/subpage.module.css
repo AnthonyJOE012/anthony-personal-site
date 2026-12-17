@@ -5,14 +5,14 @@
   padding: var(--page-y) var(--page-x) calc(160 * var(--u));
 }
 
-.back {
+.page .back {
   position: fixed;
   top: var(--page-y);
   left: var(--page-x);
   z-index: 10;
 }
 
-.indexLink {
+.page .indexLink {
   display: none;
 }
 
@@ -115,7 +115,7 @@
     background: var(--paper);
   }
 
-  .indexLink {
+  .page .indexLink {
     display: inline-block;
     position: fixed;
     top: var(--page-y);

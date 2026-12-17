@@ -3,6 +3,8 @@
   An item is a link, the current page (red block, not a link) or "soon" (grey, not a link).
 */
 import Link from 'next/link';
+import { MenuButton } from '@/components/CommandMenu';
+import SectionLink from '@/components/SectionLink';
 import styles from './subpage.module.css';
 
 /*
@@ -17,6 +19,7 @@ export interface SidebarItem {
   key: string;
   label: string;
   href?: string;
+  opensMenu?: boolean;
   current?: boolean;
 }
 
@@ -39,6 +42,12 @@ export default function Sidebar({ label, groups }: { label: string; groups: Side
                   <span className="link is-current" aria-current="page" lang={labelLang(item.label)}>
                     {item.label}
                   </span>
+                ) : item.opensMenu ? (
+                  <MenuButton>{item.label}</MenuButton>
+                ) : item.href?.startsWith('#') ? (
+                  <SectionLink className="link" href={item.href} lang={labelLang(item.label)}>
+                    {item.label}
+                  </SectionLink>
                 ) : item.href ? (
                   <Link className="link" href={item.href} lang={labelLang(item.label)}>
                     {item.label}

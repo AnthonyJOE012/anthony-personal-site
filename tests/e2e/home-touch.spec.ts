@@ -15,7 +15,7 @@ async function loadCarousel(page: Page) {
   await waitForSettled(page);
 }
 
-async function swipe(client: CDPSession, page: Page, dx: number) {
+async function swipe(client: CDPSession, page: Page, dx: number, intervalMs = 25) {
   const box = await page.locator('.hc-stage').boundingBox();
   if (!box) throw new Error('Carousel stage is not visible');
   // Start with room for the swipe in the chosen direction, well away from the small card.
@@ -31,15 +31,15 @@ async function swipe(client: CDPSession, page: Page, dx: number) {
       type: 'touchMove',
       touchPoints: [{ x: x + dx * fraction, y, id: 3 }],
     });
-    await page.waitForTimeout(25);
+    await page.waitForTimeout(intervalMs);
   }
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
-test.describe('touch swipe turns exactly one project', () => {
+test.describe('a medium-speed touch swipe turns exactly one project', () => {
   test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 
-  test('a full-width swipe is clamped to the adjacent project; a short swipe snaps back', async ({ page, context }) => {
+  test('a medium-speed full-width swipe turns one project; a short swipe snaps back', async ({ page, context }) => {
     const errors = trackErrors(page);
     const client = await context.newCDPSession(page);
     await loadCarousel(page);
@@ -51,7 +51,7 @@ test.describe('touch swipe turns exactly one project', () => {
     await waitForSettled(page);
     expect((await rigState(page))!.target - start).toBeCloseTo(-Math.PI / 6, 3);
 
-    // Even a long drag cannot skip past the adjacent project.
+    // A medium-speed full-length drag still moves one step.
     await swipe(client, page, -180);
     await expect.poll(() => currentProject(page)).toBe(3);
     await waitForSettled(page);
@@ -64,6 +64,43 @@ test.describe('touch swipe turns exactly one project', () => {
     await swipe(client, page, -12);
     await page.waitForTimeout(200);
     expect(await currentProject(page)).toBe(2);
+    await waitForSettled(page);
+
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('a fast flick can skip up to four projects', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
+
+  test('01 jumps to 05, then 09; fast reverse goes back four and a fast drag never goes past four', async ({ page, context }) => {
+    const errors = trackErrors(page);
+    const client = await context.newCDPSession(page);
+    await loadCarousel(page);
+    expect(await currentProject(page)).toBe(1);
+    const start = (await rigState(page))!.target;
+
+    await swipe(client, page, -180, 5);
+    await expect.poll(() => currentProject(page)).toBe(5);
+    await waitForSettled(page);
+    expect((await rigState(page))!.target - start).toBeCloseTo((-4 * Math.PI) / 6, 3);
+
+    await swipe(client, page, -180, 5);
+    await expect.poll(() => currentProject(page)).toBe(9);
+    await waitForSettled(page);
+
+    await swipe(client, page, 180, 5);
+    await expect.poll(() => currentProject(page)).toBe(5);
+    await waitForSettled(page);
+
+    // A very long fast drag still stops four steps away instead of running on.
+    await swipe(client, page, -320, 5);
+    await expect.poll(() => currentProject(page)).toBe(9);
+    await waitForSettled(page);
+
+    await swipe(client, page, -12, 5);
+    await page.waitForTimeout(200);
+    expect(await currentProject(page)).toBe(9);
     await waitForSettled(page);
 
     expect(errors).toEqual([]);

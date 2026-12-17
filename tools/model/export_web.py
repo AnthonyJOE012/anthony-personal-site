@@ -2,9 +2,6 @@
 
 Usage: python -I export_web.py -- <in.blend> <out_dir> [static_ratio turn_ratio seat_ratio]
 
-ONLY_SEAT=11 exports that rabbit alone (with its saddle, at the origin in seat space) to
-rabbit-11-raw.glb, for close-ups such as the contact page; the third ratio is used for it.
-
 Every exported mesh gets a baked ambient occlusion value per vertex (attribute _AO, Cycles AO
 with a 1 m reach, baked after reduction with all parts in place), which the site multiplies into
 the image-based light. AO_SAMPLES and AO_DISTANCE override the bake settings. Rabbits also get

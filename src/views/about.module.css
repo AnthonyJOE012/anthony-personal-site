@@ -52,7 +52,7 @@
 }
 
 .photo[data-dragging],
-.photo[data-moving] {
+.photo[data-pointer-magnet-paused] {
   transition: none;
 }
 

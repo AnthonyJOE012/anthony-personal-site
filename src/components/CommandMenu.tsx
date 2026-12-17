@@ -8,18 +8,6 @@ import { email } from '@/data/site';
 import { localePath, switchLocalePath, ui } from '@/i18n/ui';
 import styles from './CommandMenu.module.css';
 
-const copy = {
-  en: {
-    title: 'Command menu', search: 'Search pages, projects, actions…', short: 'Search…', close: 'close',
-    home: 'home', pages: 'pages', projects: 'projects', actions: 'actions', empty: 'No results',
-    email: 'copy email', copied: 'copied, on your clipboard', language: 'switch to 中文',
-  },
-  zh: {
-    title: '命令菜单', search: '搜索页面、项目、操作…', short: '搜索…', close: '关闭',
-    home: '首页', pages: '页面', projects: '项目', actions: '操作', empty: '没有找到结果',
-    email: '复制邮箱', copied: '已复制到剪贴板', language: '切换到 English',
-  },
-};
 const pages = ['home', 'work', 'craft', 'about', 'contact'] as const;
 const OpenMenu = createContext<() => void>(() => {});
 
@@ -62,7 +50,8 @@ function Menu({ locale, pathname, close }: { locale: Locale; pathname: string; c
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [copied, setCopied] = useState(false);
-  const t = copy[locale];
+  const t = ui[locale].menu;
+  const emailCopy = ui[locale].emailCopy;
   const mobile = matchMedia('(max-width: 899px)').matches;
   const current = !pathname || pathname.endsWith('/') ? pathname : pathname + '/';
 
@@ -131,8 +120,8 @@ function Menu({ locale, pathname, close }: { locale: Locale; pathname: string; c
             })}
           </Command.Group>
           <Command.Group heading={t.actions} className={styles.group}>
-            <Command.Item className="link" value="copy email" keywords={[email, copy.zh.email]} onSelect={copyAddress}>
-              <span aria-live="polite">{copied ? t.copied : t.email}</span>
+            <Command.Item className="link" value="copy email" keywords={[email, ui.zh.emailCopy.command]} onSelect={copyAddress}>
+              <span aria-live="polite">{copied ? emailCopy.copied : emailCopy.command}</span>
             </Command.Item>
             <Command.Item className="link" value="language" keywords={['switch', '中文', 'English', '切换语言']}
               onSelect={changeLanguage}>{t.language}</Command.Item>

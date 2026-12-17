@@ -80,7 +80,7 @@
 }
 
 [data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label-inner {
-  animation: hcIntroReveal var(--intro-duration, 1400ms) var(--ease-swift) both;
+  animation: hcIntroReveal var(--intro-duration) var(--ease-swift) both;
 }
 
 [data-home-intro="armed"] .hc-dot[aria-current="true"] .hc-dot__label-inner {

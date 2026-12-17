@@ -30,7 +30,7 @@
 }
 
 :global([data-home-intro]) .introTarget {
-  animation: introReveal var(--intro-duration, 1400ms) var(--ease-swift) both;
+  animation: introReveal var(--intro-duration) var(--ease-swift) both;
 }
 
 :global([data-home-intro="armed"]) .introTarget {

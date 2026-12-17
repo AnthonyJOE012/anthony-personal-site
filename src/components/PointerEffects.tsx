@@ -2,13 +2,16 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-
-// The portrait is dragged in Pointer capture while moving; at rest it shares the
-// same proximity pull as home page links.
-const controls = 'a[href]:not(.hc-card), button:enabled, [cmdk-item]';
+import {
+  POINTER_CONTROLS,
+  clearPointerMagnetOffset,
+  getPointerMagnetOffset,
+  isPointerMagnetPaused,
+  setPointerMagnetOffset,
+} from './pointerMagnet';
 
 function action(target: EventTarget | null) {
-  return target instanceof Element ? target.closest<HTMLElement>(controls) : null;
+  return target instanceof Element ? target.closest<HTMLElement>(POINTER_CONTROLS) : null;
 }
 
 /** Pull only the nearest control. Measure from its resting box, not the animated position. */
@@ -18,11 +21,11 @@ function attract(scope: Element, x: number, y: number, previous: HTMLElement | n
   let tx = 0;
   let ty = 0;
 
-  for (const item of scope.querySelectorAll<HTMLElement>(controls)) {
-    if (item.hasAttribute('data-moving')) continue;
+  for (const item of scope.querySelectorAll<HTMLElement>(POINTER_CONTROLS)) {
+    if (isPointerMagnetPaused(item)) continue;
     const box = item.getBoundingClientRect();
     if (!box.width || !box.height) continue;
-    const [px, py] = getComputedStyle(item).translate.split(' ').map(parseFloat);
+    const { x: px, y: py } = getPointerMagnetOffset(item);
     const dx = x - box.left - box.width / 2 + (px || 0);
     const dy = y - box.top - box.height / 2 + (py || 0);
     const d = Math.hypot(Math.max(0, Math.abs(dx) - box.width / 2), Math.max(0, Math.abs(dy) - box.height / 2));
@@ -34,8 +37,8 @@ function attract(scope: Element, x: number, y: number, previous: HTMLElement | n
     tx = Math.tanh(dx / (box.width * 0.45 + 10)) * Math.min(12, box.height * 0.27) * pull;
     ty = Math.tanh(dy / (box.height * 0.6 + 8)) * Math.min(8, box.height * 0.2) * pull;
   }
-  if (previous && previous !== nearest) previous.style.removeProperty('translate');
-  if (nearest) nearest.style.translate = `${tx.toFixed(2)}px ${ty.toFixed(2)}px`;
+  if (previous && previous !== nearest) clearPointerMagnetOffset(previous);
+  if (nearest) setPointerMagnetOffset(nearest, tx, ty);
   return nearest;
 }
 

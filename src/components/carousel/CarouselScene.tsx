@@ -5,7 +5,6 @@
   light, see studio.ts). Renders only when something moves (frameloop "demand").
 */
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
-import { cubicBezier } from 'motion';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { carouselLoader, studioLoader } from './sceneAssets';
@@ -14,6 +13,7 @@ import type { Rig, RabbitRect } from './controller';
 import { bob, camera as cameraMeta, seats, spring } from './rig';
 import { CAROUSEL_RABBIT, prepareMaterials, updateRabbitUniforms } from './materials';
 import { EXPOSURE, KEY, STUDIO_HDR } from './studio';
+import { easeSwift } from '../../motion';
 
 /** How far a rabbit rises when hovered (model units; a seat is about 5.4 from the pole). */
 const LIFT = 0.2;
@@ -28,9 +28,6 @@ const FOLLOW_PITCH = 0.02;
 const FOLLOW_OMEGA = 5.5;
 /** let the transition from poster to 3D finish before following the pointer */
 const FOLLOW_AFTER = 500;
-/** The page-entry curve measured from the reference recording. */
-const easeSwift = cubicBezier(0.23, 0.88, 0.26, 0.92);
-
 interface Follow {
   /** pointer in the window, -1..1 from the centre, y up */
   x: number;

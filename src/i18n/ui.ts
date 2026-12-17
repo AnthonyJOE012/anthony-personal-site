@@ -12,6 +12,23 @@ export const ui = {
     // grey sidebar entries that have no page yet, and the words on an empty image block
     soon: 'coming soon',
     media: 'coming soon',
+    emailCopy: {
+      hint: 'click to copy',
+      copied: 'copied, on your clipboard',
+      command: 'copy email',
+    },
+    menu: {
+      title: 'Command menu',
+      search: 'Search pages, projects, actions…',
+      short: 'Search…',
+      close: 'close',
+      home: 'home',
+      pages: 'pages',
+      projects: 'projects',
+      actions: 'actions',
+      empty: 'No results',
+      language: 'switch to 中文',
+    },
     // headings of the facts at the top of a project page (Figma work / 01)
     facts: {
       type: 'Project Type:',
@@ -30,6 +47,23 @@ export const ui = {
     index: '目录',
     soon: '即将到来',
     media: '图片或视频',
+    emailCopy: {
+      hint: '点一下复制',
+      copied: '已复制到剪贴板',
+      command: '复制邮箱',
+    },
+    menu: {
+      title: '命令菜单',
+      search: '搜索页面、项目、操作…',
+      short: '搜索…',
+      close: '关闭',
+      home: '首页',
+      pages: '页面',
+      projects: '项目',
+      actions: '操作',
+      empty: '没有找到结果',
+      language: '切换到 English',
+    },
     facts: {
       type: '项目类型：',
       role: '角色：',

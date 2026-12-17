@@ -11,6 +11,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { Locale } from '@/data/projects';
+import { clearPointerMagnetOffset, pausePointerMagnet } from '@/components/pointerMagnet';
 import styles from './about.module.css';
 
 type Point = { x: number; y: number };
@@ -129,7 +130,7 @@ export default function FlowingBio({ sentences, locale }: { sentences: readonly 
       setOffset(center);
       window.cancelAnimationFrame(returnFrame.current);
       returnFrame.current = 0;
-      portrait.current?.removeAttribute('data-moving');
+      pausePointerMagnet(portrait.current, false);
     }
     measure();
     // The card scales with the viewport. Observing the paragraph instead would
@@ -172,9 +173,9 @@ export default function FlowingBio({ sentences, locale }: { sentences: readonly 
 
     window.cancelAnimationFrame(returnFrame.current);
     returnFrame.current = 0;
-    photo.style.removeProperty('translate');
+    clearPointerMagnetOffset(photo);
     photo.dataset.dragging = '';
-    photo.setAttribute('data-moving', '');
+    pausePointerMagnet(photo, true);
     photo.setPointerCapture(event.pointerId);
     const now = performance.now();
     drag.current = {
@@ -195,12 +196,12 @@ export default function FlowingBio({ sentences, locale }: { sentences: readonly 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const speed = Math.hypot(vx, vy);
     if (reduced || (Math.abs(from.x) < 0.01 && Math.abs(from.y) < 0.01 && speed < 20)) {
-      photo?.removeAttribute('data-moving');
+      pausePointerMagnet(photo ?? null, false);
       setPoint(center);
       return;
     }
 
-    photo?.setAttribute('data-moving', '');
+    pausePointerMagnet(photo ?? null, true);
     let x = from.x;
     let y = from.y;
     let dx = Math.max(-1600, Math.min(1600, vx));
@@ -220,7 +221,7 @@ export default function FlowingBio({ sentences, locale }: { sentences: readonly 
       }
       if (Math.abs(x) < 0.08 && Math.abs(y) < 0.08 && Math.hypot(dx, dy) < 4) {
         returnFrame.current = 0;
-        photo?.removeAttribute('data-moving');
+        pausePointerMagnet(photo ?? null, false);
         setPoint(center);
         return;
       }
@@ -246,7 +247,7 @@ export default function FlowingBio({ sentences, locale }: { sentences: readonly 
 
     window.cancelAnimationFrame(returnFrame.current);
     returnFrame.current = 0;
-    portrait.current?.setAttribute('data-moving', '');
+    pausePointerMagnet(portrait.current, true);
     move(offsetRef.current.x + dx, offsetRef.current.y + dy);
     event.preventDefault();
   }

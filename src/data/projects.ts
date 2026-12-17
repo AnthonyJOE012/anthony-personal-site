@@ -5,6 +5,8 @@
   cardTitle keeps the line breaks of the Figma card.
   facts: the columns at the top of the project page (Figma work / 01), one string per line.
 */
+import { ui } from '../i18n/ui';
+
 export type Locale = 'en' | 'zh';
 
 export interface ProjectFacts {
@@ -26,7 +28,7 @@ export interface Project {
 }
 
 /** Shown for a project slot that has no name or content yet. */
-const soon = { en: 'coming soon', zh: '即将到来' } as const;
+const soon = { en: ui.en.soon, zh: ui.zh.soon } as const;
 
 export const projects: Project[] = [
   {

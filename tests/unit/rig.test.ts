@@ -120,6 +120,12 @@ describe('shortestTo', () => {
     expect(shortestTo(projectTheta[0] + 2 * TAU, 0)).toBeCloseTo(projectTheta[0] + 2 * TAU);
     expect(shortestTo(projectTheta[4], 4)).toBeCloseTo(projectTheta[4]);
   });
+
+  it('breaks an exact half-turn tie clockwise', () => {
+    const theta = projectTheta[0] - 2 * TAU;
+    expect(shortestTo(theta, 6) - theta).toBeCloseTo(-Math.PI);
+    expect(shortestTo(theta, 1) - theta).toBeCloseTo(-Math.PI / 6);
+  });
 });
 
 describe('turnTo', () => {

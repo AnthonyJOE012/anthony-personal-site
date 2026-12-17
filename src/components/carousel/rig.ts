@@ -72,9 +72,10 @@ export function nearestProject(theta: number): number {
 export const nextIndex = (i: number) => (i + 1) % PROJECTS;
 export const prevIndex = (i: number) => (i + PROJECTS - 1) % PROJECTS;
 
-/** Target angle for project j reached from theta by the shortest turn. */
+/** Target angle for project j reached from theta by the shortest turn; a half-turn tie goes clockwise. */
 export function shortestTo(theta: number, j: number): number {
-  return theta + wrap(projectTheta[j] - theta);
+  const delta = wrap(projectTheta[j] - theta);
+  return theta + (Math.abs(Math.abs(delta) - Math.PI) < 1e-12 ? -Math.PI : delta);
 }
 
 /** Target angle for project j reached from theta turning only in direction dir (+1 / -1). */

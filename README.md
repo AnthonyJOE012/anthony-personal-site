@@ -7,15 +7,18 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 
 - [Next.js 16](https://nextjs.org)（App Router）静态导出：`npm run build` 把整站生成纯 HTML、CSS、JS，放在 `out/`，不需要服务器
 - React 19.3、TypeScript
-- three.js 0.187 + React Three Fiber 9 + drei 10：首页 3D 木马
+- three.js 0.187 + React Three Fiber 9：首页 3D 木马
 - 首页先显示与当前项目匹配的静态首帧；模型和影棚图的原始文件与 gzip 版本并行下载，3D 第一帧就绪后淡入。无 WebGL、reduced motion、Save-Data 或资源加载失败时继续显示静态图
 - [Motion](https://motion.dev) 15（原 Framer Motion）：页面里的动效，`import { motion } from 'motion/react'`
 - cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已经用在页面里
 - 全站交互：黑点光标；鼠标靠近时按钮跟随；悬停、按下或键盘聚焦一个按钮时，同一页其它可交互控件变灰；work / craft 侧栏锚点平滑滚动
-- about：桌面端鼠标移动时照片最多向左右 5px、上下 3px 轻移；拖动照片时正文实时绕排；自我介绍按句拆分，悬停一句时其余句子用 `--muted`
+- about：照片固定在原位。桌面端鼠标靠近时和首页文字一样被指针轻轻吸引（只做视觉位移、不重排正文）；桌面和触屏都能拖动照片，松开后由阻尼弹簧送回原位，拖动时正文实时绕排（中英文同一套交互）。可抓取框和文字避让框都从照片四边内缩 4.5%；自我介绍按句拆分，悬停一句时其余句子用 `--muted`
 - 首页手机端：长按约 180ms，显示离镜头最近的 4 只兔子的项目卡；抬起收起，普通轻点仍打开单张卡片用于进入项目
-- 每次刷新首页：问候、菜单、语言开关和当前项目名一起从下往上做遮罩入场，3D 就绪后木马再完整转一圈。文字和木马在同一时刻开始，时长都是 1400ms，都用参考录屏拟合出的先快后慢曲线 `cubic-bezier(.23,.88,.26,.92)`（没有逐条错开）；文字先停在遮罩起始帧，和木马共用一个启动信号。每次刷新都会重新播放，用客户端路由回到首页也会播；没有 3D 时文字仍会播放；`prefers-reduced-motion` 会跳过
+- 首页转盘顺时针转：01→…→07 每步 30°，只有 07↔01 的跨度是 180°。手机横向滑动时转盘跟手，但一次手势最多走一项（左滑下一项、右滑上一项），松手吸附到相邻项，短滑回原位。
+- 首页红点：转到当前项目时，兔子中心出现红点并会被鼠标轻轻吸引，当前项目名贴在红点下方并随它移动；两个点（黑点光标和红点）融合后，卡片从融合点展开并跟随鼠标，只要鼠标还在当前兔子的不可见判定圈内就保持，出圈则卡片收回红点、光标恢复黑色。手机端红点只响应点击，打开按兔子锚定的卡片；轻点兔子和长按预览仍保留
+- 每次刷新首页：问候、菜单、语言开关和当前项目名一起从下往上做遮罩入场，3D 就绪后木马再顺时针完整转一圈。文字和木马在同一时刻开始，时长都是 1400ms，都用参考录屏拟合出的先快后慢曲线 `cubic-bezier(.23,.88,.26,.92)`（没有逐条错开）；文字先停在遮罩起始帧，和木马共用一个启动信号。每次刷新都会重新播放，用客户端路由回到首页也会播；没有 3D 时文字仍会播放；`prefers-reduced-motion` 会跳过
 - 原生 CSS 变量 + CSS Modules：`src/styles/tokens.css` 对应 Figma 的 site 变量和文字样式，每个页面一个 `.module.css`
+- Vitest 单元测试（`rig.ts` 的角度、吸附和弹簧数学）与 Playwright 关键交互测试（首页开场、轮播、About 照片、命令菜单、路由 smoke）
 
 ## 常用命令
 
@@ -28,6 +31,13 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 | `npm run build` | 生成要部署的静态网站到 `out/`（`out/index.html` 就是首页） |
 | `npx serve out` | 本地预览 build 出来的 `out/` |
 | `npm run typecheck` | 只检查 TypeScript 类型 |
+| `npm run test:unit` | Vitest 单元测试 |
+| `npm run test:e2e` | 先 build，再用系统 Google Chrome 跑 Playwright 交互测试 |
+| `npm run test` | 先跑单元测试，再跑 e2e |
+
+运行 `npm run test:e2e` 前请先停掉本地 `npm run dev`：Next 16 的 dev 和 build 会在 `.next` 里生成同名类型文件，同时运行可能让类型检查报 `Duplicate identifier 'LayoutProps'`。遇到时停掉 dev、删掉 `.next` 再运行即可。Playwright 用 `channel: 'chrome'`，不下载浏览器，需要本机装有 Google Chrome。
+
+`npm run dev` 和 `npm run build` 会通过 `predev` / `prebuild` 自动调用 `npm run assets:prepare`：清空 `public/scene-cache/`，重新生成两份带 hash 的 gzip 和 `manifest.json`。所以旧版本的 hash 文件不会堆积；`next.config.ts` 只读取这个 manifest。
 
 ## 页面
 
@@ -44,6 +54,8 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 中文页在 `/zh/` 下，文件在 `src/app/(zh)/zh/`，和英文一一对应。中英两个网址共用 `src/views/` 里同一份内容，按语言换文字，改一处两边都变。
 
 中文页有几处字比英文小：侧栏、首页的问候和菜单、项目页的信息栏都是英文字号的 0.8 倍（Figma 中文画板的做法，汉字这样和英文大写字母差不多高）。这些规则写在各页 `.module.css` 里带 `:lang(zh)` 的地方，电脑端和手机端都适用；中文的红块比英文高，在 `global.css` 的 `.link:lang(zh)`。
+
+work / craft 的手机端顶栏在中文页显示「目录」（`ui.index`），字号是正文的 0.8 倍；行高和左侧的 `< 返回` 一致，右边缘仍对齐页面的右内边距。英文页仍显示 `index`。
 
 项目页开头的信息（类型、角色、周期、工具、工作范围）写在 `src/data/projects.ts` 每个项目的 `facts` 里，中英各一份，一行一个字符串。没写 `facts` 的项目只显示大标题和编号。
 
@@ -62,30 +74,35 @@ src/
   components/                通用部件：< back、中英切换、复制邮箱
     CommandMenu.tsx          ⌘F 菜单：搜索页面和项目、复制邮箱、切换语言
     PointerEffects.tsx       黑点光标、按钮跟随鼠标、按下时的状态
+    pointerMagnet.ts         PointerEffects 与可拖动控件的明确契约（selector、暂停 helper、offset 读写）
     SectionLink.tsx          侧栏锚点的滚动动画（不新增一条浏览器历史）
-    carousel/                首页 3D 木马（场景、转动、卡片、圆点）；studio.ts 是 blend 里的影棚光，
+    carousel/                首页 3D 木马（场景、转动、卡片、圆点）；HomeCarousel 只做组装，
+                             CarouselScene 是场景，useCarouselTurns / useCarouselCards / useCarouselPointer
+                             分别管键盘滚轮转向、卡片状态、指针与悬停；useCarouselBeacon + beacon.ts 管
+                             当前兔子的红点、磁吸融合、跟随卡片的判定圈；CarouselDots / CarouselCard 是展示层；
+                             studio.ts 是 blend 里的影棚光，
                              materials.ts 是兔子（透光硅胶）和红丝绸的材质；木马会跟着鼠标轻轻转，
                              幅度是 CarouselScene.tsx 里的 FOLLOW_YAW（左右）和 FOLLOW_PITCH（上下）
-    rabbit/                  contact 页的兔子：ContactPicture 是现在用的 Blender 渲染图；
-                             ContactRabbit 和 RabbitScene 是实时 3D 的版本（11 号兔子），没在用，留着备用
+    rabbit/                  contact 页的兔子：ContactPicture 是 Blender 渲染图
   data/                      项目列表、craft 列表、联系方式、木马相机数据
   i18n/ui.ts                 中英界面文字和 /zh 路径工具
+  motion.ts                  开场时长、清理延时和 cubic-bezier 的唯一来源（文字、转盘、CSS 变量共用）
   styles/
     tokens.css               颜色、间距、字号（按 1920 宽的 Figma 等比缩放，手机按 402 宽）
     global.css               基础样式（所有文字 −4% 字距）、带红块的链接
 public/
   models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 3.7 MB）
-  models/rabbit-11.glb       contact 页实时 3D 版的兔子（约 250 KB，现在没在用）
   images/grandsaut-*.webp    contact 页的兔子：Blender 渲染的 GrandSaut，3200 宽和 1600 宽各一张
   images/anthony.webp        about 页的头像（548 × 731，来自 Downloads 里的原始 PNG）
   images/carousel/p*.webp    电脑端静态首帧，每个项目一张
   images/carousel/m*.webp    手机端静态首帧，每个项目一张
   fonts/OPTIBank-Script.otf   about 照片签名的 OPTIBank Script 字体
   env/studio.hdr             从 blend 烘焙的影棚环境光（不含 01 主灯，主灯在代码里）
-  scene-cache/               `npm run build` 生成的版本化 gzip 文件（不入库；原始文件作为回退）
+  scene-cache/               `predev` / `prebuild` 生成的版本化 gzip 与 manifest（不入库；原始文件作为回退）
+scripts/prepare-assets.mjs   清空并重建 scene-cache，供 next.config.ts 读取当前 asset URL
+tests/                       Vitest 单元测试、Playwright 交互测试、测试用静态服务器
 tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本
 tools/model/attrs8.mjs       把烘焙的 _AO、_THIN 存成 1 字节
-tools/model/strip-pole.mjs   单独展示的兔子去掉穿杆的铜件和金环
 tools/contact/picture.py     把 GrandSaut 渲染图做成 contact 页用的 WebP，并给眼睛的红色加高斯模糊
 ```
 
@@ -112,11 +129,6 @@ python -I tools/model/export_web.py -- LaRonde-III.blend model-out/
 node tools/model/attrs8.mjs model-out/carousel-raw.glb model-out/carousel-8.glb
 npx @gltf-transform/cli optimize model-out/carousel-8.glb public/models/carousel.glb $OPT
 
-# contact 页的兔子（11 号，减面比例 0.5，烘焙更细）
-ONLY_SEAT=11 AO_SAMPLES=24 AO_DISTANCE=0.6 python -I tools/model/export_web.py -- LaRonde-III.blend model-out/ 0.15 0.07 0.5
-node tools/model/strip-pole.mjs model-out/rabbit-11-raw.glb model-out/rabbit-11-s.glb
-node tools/model/attrs8.mjs model-out/rabbit-11-s.glb model-out/rabbit-11-8.glb
-npx @gltf-transform/cli optimize model-out/rabbit-11-8.glb public/models/rabbit-11.glb $OPT
 ```
 
 脚本会去掉影棚灯和地台、关掉 Bore 和细分、按材质合并转动部分、12 只兔子各自分开，并写出 `carousel-meta.json`（放进 `src/data/`）。导出前会用 Cycles 给每个顶点烘焙两样东西：`_AO`（环境光遮蔽，1 m 范围，柱子和地台的大平面先加密再烘焙）和兔子的 `_THIN`（往身体里面打 AO 量出来的薄厚，耳朵和腿接近 1），网页里用它们压暗缝隙、让薄的地方透出杏色光。

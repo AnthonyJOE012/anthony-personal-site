@@ -123,6 +123,12 @@
     z-index: 10;
   }
 
+  /* Chinese "目录" is 0.8x, like the other zh labels. Keep the Latin line box and baseline. */
+  .page .indexLink:lang(zh) {
+    --link-lh: 1.4375;
+    font-size: 0.8em;
+  }
+
   .split {
     padding-left: var(--page-x);
   }

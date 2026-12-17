@@ -5,11 +5,7 @@
 */
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/data/projects';
-
-const words = {
-  en: { copy: 'click to copy', copied: 'copied, on your clipboard' },
-  zh: { copy: '点一下复制', copied: '已复制到剪贴板' },
-};
+import { ui } from '@/i18n/ui';
 
 export default function CopyEmail({
   locale,
@@ -29,6 +25,7 @@ export default function CopyEmail({
 }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
+  const words = ui[locale].emailCopy;
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const copy = async () => {
@@ -44,11 +41,11 @@ export default function CopyEmail({
 
   return (
     <>
-      <button type="button" className={className} onClick={copy} title={words[locale].copy} lang={labelLang}>
+      <button type="button" className={className} onClick={copy} title={words.hint} lang={labelLang}>
         {label}
       </button>
       <span className={detailClassName} aria-live="polite">
-        {copied ? words[locale].copied : email}
+        {copied ? words.copied : email}
       </span>
     </>
   );

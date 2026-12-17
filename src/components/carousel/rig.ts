@@ -2,10 +2,11 @@
   Turning maths for the carousel, kept apart from React and three.js.
 
   theta is the turntable angle (three.js turn.rotation.y, = Blender TURN rotation Z).
-  Project 01 is the pose of the Figma render (theta = 0), where the Dive rabbit stands just right
-  of the centre pole; every other project turns its rabbit to that same spot, so the projects
-  sit at 0, 30, 60, 90, 270, 300 and 330 degrees. Turning to the next project adds to theta,
-  so the front row moves from left to right.
+  theta = 0 is the pose of the Figma render: seat_04 is the hero rabbit just right of the centre
+  pole. The hero seat stays fixed while project labels cycle through the seven seats, so the
+  project angles are 90, 60, 30, 0, -30, -60 and -90 degrees: consecutive steps are 30° and the
+  one 180° gap is between projects 07 and 01. Turning to the next project subtracts from theta,
+  so the front row moves right to left, i.e. clockwise.
 */
 import meta from '../../data/carousel-meta.json';
 import { projects } from '../../data/projects';
@@ -35,8 +36,11 @@ function seatAngle(node: string): number {
   return seat.angle;
 }
 
-/** Turntable angle that brings each project's rabbit to the spot of project 01, in project order. */
-export const projectTheta: number[] = projects.map((p) => wrap(seatAngle(projects[0].seat) - seatAngle(p.seat)));
+/** The seat drawn in the Figma hero pose at theta = 0. It does not move when project labels cycle. */
+export const FRONT_SEAT = 'seat_04';
+
+/** Turntable angle that brings each project's rabbit to the hero spot, in project order. */
+export const projectTheta: number[] = projects.map((p) => wrap(seatAngle(FRONT_SEAT) - seatAngle(p.seat)));
 
 export const PROJECTS = projects.length;
 
@@ -68,9 +72,10 @@ export function nearestProject(theta: number): number {
 export const nextIndex = (i: number) => (i + 1) % PROJECTS;
 export const prevIndex = (i: number) => (i + PROJECTS - 1) % PROJECTS;
 
-/** Target angle for project j reached from theta by the shortest turn. */
+/** Target angle for project j reached from theta by the shortest turn; a half-turn tie goes clockwise. */
 export function shortestTo(theta: number, j: number): number {
-  return theta + wrap(projectTheta[j] - theta);
+  const delta = wrap(projectTheta[j] - theta);
+  return theta + (Math.abs(Math.abs(delta) - Math.PI) < 1e-12 ? -Math.PI : delta);
 }
 
 /** Target angle for project j reached from theta turning only in direction dir (+1 / -1). */
@@ -93,7 +98,7 @@ export function settle(
   let index = nearestProject(theta);
   if (index === from && dir !== 0 && Math.abs(wrap(theta - projectTheta[from])) > nudge) {
     const moved = wrap(theta - projectTheta[from]);
-    if (Math.sign(moved) === Math.sign(dir)) index = dir > 0 ? nextIndex(from) : prevIndex(from);
+    if (Math.sign(moved) === Math.sign(dir)) index = dir > 0 ? prevIndex(from) : nextIndex(from);
   }
   if (index === from || dir === 0) return { index, theta: shortestTo(theta, index) };
   // keep turning the way the hand was going

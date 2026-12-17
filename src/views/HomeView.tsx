@@ -10,12 +10,10 @@ import LanguageToggle from '@/components/LanguageToggle';
 import SiteCarousel from '@/components/carousel/SiteCarousel';
 import type { Locale } from '@/data/projects';
 import { localePath, ui } from '@/i18n/ui';
+import { INTRO_CLEANUP_MS, introMotionStyle } from '@/motion';
 import styles from './home.module.css';
 
 const menu = ['about', 'work', 'craft', 'contact'] as const;
-
-const INTRO_DURATION_MS = 1400;
-const INTRO_MS = INTRO_DURATION_MS + 100;
 
 // Start both transfers from the initial HTML, before React and Three.js run.
 // A static preload link cannot check the browser's Save-Data preference.
@@ -48,7 +46,7 @@ export default function HomeView({ locale }: { locale: Locale }) {
     if (introStarted.current) return;
     introStarted.current = true;
     setIntroStage('play');
-    window.setTimeout(() => setIntroStage(null), INTRO_MS);
+    window.setTimeout(() => setIntroStage(null), INTRO_CLEANUP_MS);
   }, []);
 
   useLayoutEffect(() => {
@@ -63,11 +61,7 @@ export default function HomeView({ locale }: { locale: Locale }) {
     <main
       className={styles.home}
       data-home-intro={introStage ?? undefined}
-      style={
-        {
-          '--intro-duration': `${INTRO_DURATION_MS}ms`,
-        } as CSSProperties
-      }
+      style={introMotionStyle as CSSProperties}
     >
       <noscript
         dangerouslySetInnerHTML={{

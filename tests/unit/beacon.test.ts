@@ -16,12 +16,13 @@ const halfWidth = 98.5;
 const halfHeight = 46.5;
 
 describe('beaconCardCenter', () => {
-  it('puts the small card slightly overlapping the rabbit top-right corner', () => {
+  it('moves the slightly-overlapping card one card-width down-left at 45°', () => {
     const center = beaconCardCenter(rect, halfWidth, halfHeight);
-    expect(center.x).toBeCloseTo(rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP));
-    expect(center.y).toBeCloseTo(rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP));
-    expect(rect.right - (center.x - halfWidth)).toBeCloseTo(halfWidth * BEACON_CARD_OVERLAP);
-    expect(center.y + halfHeight - rect.top).toBeCloseTo(halfHeight * BEACON_CARD_OVERLAP);
+    const overlapX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
+    const overlapY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
+    expect(center.x).toBeCloseTo(overlapX - halfWidth * Math.SQRT2);
+    expect(center.y).toBeCloseTo(overlapY + halfWidth * Math.SQRT2);
+    expect(Math.hypot(center.x - overlapX, center.y - overlapY)).toBeCloseTo(halfWidth * 2);
   });
 });
 

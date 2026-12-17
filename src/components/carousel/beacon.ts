@@ -32,15 +32,21 @@ export function beaconField(rect: RabbitRect): BeaconField {
   };
 }
 
-/** Centre of the resting small card, pulled slightly in from the rabbit's top-right corner. */
+/**
+ * Centre of the resting small card: slightly in from the rabbit's top-right corner, then
+ * another card-width diagonally down-left (45°).
+ */
 export function beaconCardCenter(
   rect: RabbitRect,
   halfWidth: number,
   halfHeight: number,
 ): BeaconPoint {
+  const overlapCenterX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
+  const overlapCenterY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
+  const diagonal = (halfWidth * 2) / Math.SQRT2;
   return {
-    x: rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP),
-    y: rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP),
+    x: overlapCenterX - diagonal,
+    y: overlapCenterY + diagonal,
   };
 }
 

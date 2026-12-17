@@ -46,12 +46,13 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
-  transform: translate3d(var(--follow-x, 0px), var(--follow-y, 0px), 0);
-  transition: transform 260ms var(--ease-out);
-  will-change: transform;
+  transform: translate3d(var(--drag-x, 0px), var(--drag-y, 0px), 0);
+  transition: translate 160ms var(--ease-out);
+  will-change: transform, translate;
 }
 
-.photo[data-dragging] {
+.photo[data-dragging],
+.photo[data-moving] {
   transition: none;
 }
 

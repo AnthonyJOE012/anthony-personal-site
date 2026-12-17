@@ -3,8 +3,9 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
-// The carousel card already tracks its rabbit. The portrait follows a drag directly.
-const controls = 'a[href]:not(.hc-card), button:enabled:not([data-portrait]), [cmdk-item]';
+// The portrait is dragged in Pointer capture while moving; at rest it shares the
+// same proximity pull as home page links.
+const controls = 'a[href]:not(.hc-card), button:enabled, [cmdk-item]';
 
 function action(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>(controls) : null;
@@ -18,6 +19,7 @@ function attract(scope: Element, x: number, y: number, previous: HTMLElement | n
   let ty = 0;
 
   for (const item of scope.querySelectorAll<HTMLElement>(controls)) {
+    if (item.hasAttribute('data-moving')) continue;
     const box = item.getBoundingClientRect();
     if (!box.width || !box.height) continue;
     const [px, py] = getComputedStyle(item).translate.split(' ').map(parseFloat);

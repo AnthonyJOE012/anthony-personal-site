@@ -153,8 +153,8 @@ test('the small project card magnetises, fuses into a pointer-following card, an
     'hcCardTitleMorph',
     'hcCardNumMorph',
   ]);
-  const baseDuration = (INTRO_DURATION_MS * 2) / 1000;
-  const detailDuration = baseDuration * 2.5;
+  const baseDuration = (INTRO_DURATION_MS * 0.5) / 1000;
+  const detailDuration = baseDuration * 0.4;
   const detailDelay = baseDuration * 0.8;
   expect(animationStates[0]).toMatchObject({
     timing: EASE_SWIFT_CSS,

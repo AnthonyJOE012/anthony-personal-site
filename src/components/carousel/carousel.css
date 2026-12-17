@@ -12,9 +12,9 @@
   --hc-shadow:
     0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
     0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
-  /* White base card at half the previous speed; detail layer at that ×0.4 (7s), starting at 80%. */
-  --hc-morph-duration: calc(var(--intro-duration, 1400ms) * 2);
-  --hc-morph-detail-duration: calc(var(--hc-morph-duration) * 2.5);
+  /* Faster by 2x: base duration ×0.5; detail duration ×0.5×0.4, starting at 80%. */
+  --hc-morph-duration: calc(var(--intro-duration, 1400ms) * 0.5);
+  --hc-morph-detail-duration: calc(var(--hc-morph-duration) * 0.4);
   --hc-morph-detail-delay: calc(var(--hc-morph-duration) * 0.8);
   --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
   position: absolute;

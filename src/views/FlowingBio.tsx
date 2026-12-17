@@ -1,7 +1,7 @@
 'use client';
 
 import { layoutNextLine, prepareWithSegments, type LayoutCursor, type PreparedTextWithSegments } from '@chenglou/pretext';
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Locale } from '@/data/projects';
 import styles from './about.module.css';
 
@@ -13,6 +13,8 @@ type Metrics = {
   card: { x: number; y: number; width: number; height: number };
 };
 type Fragment = { text: string; top: number; left: number; width: number };
+type Piece = { text: string; sentence: number };
+type Run = Fragment & { pieces: Piece[] };
 const center = { x: 0, y: 0 };
 
 // Each baseline gets either a whole line or two separate runs in reading order.
@@ -40,12 +42,49 @@ function flow({ prepared, width, line, card }: Metrics, offset: Point) {
   }
 }
 
-export default function FlowingBio({ text, locale }: { text: string; locale: Locale }) {
+/*
+  The paragraph is laid out as one continuous stream, then its line runs are split at the
+  sentence boundaries so each sentence can be hovered. Pretext trims some spaces at a line
+  break, so find each run in the joined text instead of assuming the lengths line up.
+*/
+function withSentences(parts: Fragment[], sentences: readonly string[], locale: Locale): Run[] {
+  const separator = locale === 'en' ? ' ' : '';
+  const chunks = sentences.map((sentence, index) => index === sentences.length - 1 ? sentence : sentence + separator);
+  const text = chunks.join('');
+  const ends: number[] = [];
+  let total = 0;
+  for (const chunk of chunks) {
+    total += chunk.length;
+    ends.push(total);
+  }
+  let searchFrom = 0;
+  let sentence = 0;
+  return parts.map((part) => {
+    const start = text.indexOf(part.text, searchFrom);
+    if (start < 0) return { ...part, pieces: [{ text: part.text, sentence: 0 }] };
+    searchFrom = start + part.text.length;
+    while (sentence < ends.length - 1 && start >= ends[sentence]) sentence++;
+    const pieces: Piece[] = [];
+    let offset = 0;
+    while (offset < part.text.length) {
+      while (sentence < ends.length - 1 && start + offset >= ends[sentence]) sentence++;
+      const take = Math.min(part.text.length - offset, ends[sentence] - start - offset);
+      if (take <= 0) break;
+      pieces.push({ text: part.text.slice(offset, offset + take), sentence });
+      offset += take;
+    }
+    return { ...part, pieces };
+  });
+}
+
+export default function FlowingBio({ sentences, locale }: { sentences: readonly string[]; locale: Locale }) {
   const area = useRef<HTMLDivElement>(null);
   const portrait = useRef<HTMLButtonElement>(null);
   const drag = useRef<(Point & { id: number }) | null>(null);
   const [metrics, setMetrics] = useState<Metrics>();
   const [offset, setOffset] = useState(center);
+  const [hoveredSentence, setHoveredSentence] = useState<number | null>(null);
+  const text = sentences.join(locale === 'en' ? ' ' : '');
 
   useLayoutEffect(() => {
     const box = area.current!;
@@ -82,8 +121,34 @@ export default function FlowingBio({ text, locale }: { text: string; locale: Loc
     });
   }
 
+  function resetFollow() {
+    const photo = portrait.current;
+    if (!photo) return;
+    photo.style.setProperty('--follow-x', '0px');
+    photo.style.setProperty('--follow-y', '0px');
+  }
+
+  // A small pointer offset while hovering the paragraph; the layout (and the text flow)
+  // only depends on offset, so this cannot move words until the portrait is dragged.
+  function followPointer(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || drag.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      resetFollow();
+      return;
+    }
+    const box = area.current?.getBoundingClientRect();
+    const photo = portrait.current;
+    if (!box || !photo || !box.width || !box.height) return;
+    const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / (box.width / 2)));
+    const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / (box.height / 2)));
+    photo.style.setProperty('--follow-x', `${(x * 5).toFixed(1)}px`);
+    photo.style.setProperty('--follow-y', `${(y * 3).toFixed(1)}px`);
+  }
+
   function start(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0) return;
+    resetFollow();
+    event.currentTarget.dataset.dragging = '';
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { id: event.pointerId, x: event.pageX - offset.x, y: event.pageY - offset.y };
   }
@@ -101,18 +166,48 @@ export default function FlowingBio({ text, locale }: { text: string; locale: Loc
     event.preventDefault();
   }
 
-  const parts = metrics && flow(metrics, offset);
+  const parts = useMemo(
+    () => metrics ? withSentences(flow(metrics, offset), sentences, locale) : null,
+    [metrics, offset, sentences, locale],
+  );
   const height = metrics && Math.max(
     (parts?.at(-1)?.top ?? 0) + metrics.line,
     metrics.card.y + offset.y + metrics.card.height,
   );
 
   return (
-    <div ref={area} className={styles.bio} style={{ height }}>
+    <div
+      ref={area}
+      className={styles.bio}
+      style={{ height }}
+      onPointerMove={followPointer}
+      onPointerLeave={resetFollow}
+    >
       <p>
         <span className={parts ? 'visually-hidden' : undefined}>{text}</span>
-        {parts?.map(({ text, ...position }, index) => (
-          <span key={index} aria-hidden="true" className={styles.run} style={position}>{text}</span>
+        {parts?.map(({ pieces, ...position }, index) => (
+          <span key={index} aria-hidden="true" className={styles.run} style={position}>
+            {pieces.map((piece, pieceIndex) => (
+              <span
+                key={pieceIndex}
+                className={`${styles.sentence}${hoveredSentence !== null && hoveredSentence !== piece.sentence ? ` ${styles.sentenceMuted}` : ''}`}
+                data-sentence={piece.sentence}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setHoveredSentence(piece.sentence);
+                }}
+                onPointerLeave={(event) => {
+                  if (event.pointerType !== 'mouse') return;
+                  const next = event.relatedTarget instanceof Element
+                    ? event.relatedTarget.closest('[data-sentence]')
+                    : null;
+                  if (next?.getAttribute('data-sentence') === String(piece.sentence)) return;
+                  setHoveredSentence((current) => current === piece.sentence ? null : current);
+                }}
+              >
+                {piece.text}
+              </span>
+            ))}
+          </span>
         ))}
       </p>
       <button
@@ -122,7 +217,7 @@ export default function FlowingBio({ text, locale }: { text: string; locale: Loc
         className={styles.photo}
         style={{ translate: `${offset.x}px ${offset.y}px`, visibility: metrics ? 'visible' : 'hidden' }}
         aria-label={locale === 'en'
-          ? 'Anthony. Drag or use arrow keys to move the photo. Press Enter to reset.'
+          ? 'Anthony. Drag, or use the arrow keys, to move the photo. Press Enter to reset.'
           : 'Anthony。拖动照片或用方向键移动，按回车键复位。'}
         onPointerDown={start}
         onPointerMove={(event) => {
@@ -130,7 +225,11 @@ export default function FlowingBio({ text, locale }: { text: string; locale: Loc
             move(event.pageX - drag.current.x, event.pageY - drag.current.y);
           }
         }}
-        onLostPointerCapture={() => { drag.current = null; }}
+        onLostPointerCapture={(event) => {
+          drag.current = null;
+          event.currentTarget.removeAttribute('data-dragging');
+          resetFollow();
+        }}
         onKeyDown={onKey}
         onClick={(event) => { if (event.detail === 0) setOffset(center); }}
         onDoubleClick={() => setOffset(center)}

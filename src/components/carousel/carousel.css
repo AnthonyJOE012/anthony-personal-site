@@ -66,8 +66,45 @@
   pointer-events: none;
 }
 
+.hc-dot__label-inner {
+  display: block;
+}
+
 .hc-dot__label:lang(zh) {
   font-size: calc(0.8 * var(--hc-label-size));
+}
+
+/* The selected project name is armed with the rest of the text and starts with the turntable. */
+[data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label {
+  overflow: hidden;
+}
+
+[data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label-inner {
+  animation: hcIntroReveal var(--intro-duration, 1400ms) var(--ease-swift) both;
+}
+
+[data-home-intro="armed"] .hc-dot[aria-current="true"] .hc-dot__label-inner {
+  animation-play-state: paused;
+}
+
+@keyframes hcIntroReveal {
+  from {
+    transform: translateY(110%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label {
+    overflow: visible;
+  }
+
+  [data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label-inner {
+    animation: none;
+  }
 }
 
 .hc-dot[aria-current="true"] .hc-dot__label {

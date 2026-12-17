@@ -1,9 +1,11 @@
+'use client';
 /*
   Home (Figma index): greeting top left, menu top right, language under it,
   progress dots and the 3D carousel in the middle.
   On desktop the 1920 x 1080 frame is scaled to fit the window (width and height).
 */
 import Link from 'next/link';
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import LanguageToggle from '@/components/LanguageToggle';
 import SiteCarousel from '@/components/carousel/SiteCarousel';
 import type { Locale } from '@/data/projects';
@@ -11,6 +13,9 @@ import { localePath, ui } from '@/i18n/ui';
 import styles from './home.module.css';
 
 const menu = ['about', 'work', 'craft', 'contact'] as const;
+
+const INTRO_DURATION_MS = 1400;
+const INTRO_MS = INTRO_DURATION_MS + 100;
 
 // Start both transfers from the initial HTML, before React and Three.js run.
 // A static preload link cannot check the browser's Save-Data preference.
@@ -32,20 +37,71 @@ const preloadScene = `
 
 export default function HomeView({ locale }: { locale: Locale }) {
   const t = ui[locale];
+  const greeting = t.greeting.split('\n');
+  const [intro, setIntro] = useState(false);
+  // armed is also in the server HTML, so hydration sees the same attribute and the
+  // masked text is already at its starting frame before React runs.
+  const [introStage, setIntroStage] = useState<'armed' | 'play' | null>('armed');
+  const introStarted = useRef(false);
+
+  const startIntro = useCallback(() => {
+    if (introStarted.current) return;
+    introStarted.current = true;
+    setIntroStage('play');
+    window.setTimeout(() => setIntroStage(null), INTRO_MS);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroStage(null);
+      return;
+    }
+    setIntro(true);
+  }, []);
+
   return (
-    <main className={styles.home}>
-      <h1 className={styles.greeting}>{t.greeting}</h1>
+    <main
+      className={styles.home}
+      data-home-intro={introStage ?? undefined}
+      style={
+        {
+          '--intro-duration': `${INTRO_DURATION_MS}ms`,
+        } as CSSProperties
+      }
+    >
+      <noscript
+        dangerouslySetInnerHTML={{
+          __html: `<style>
+            main[data-home-intro] [class*="_introMask"],
+            main[data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label { overflow: visible; }
+            main[data-home-intro] [class*="_introTarget"],
+            main[data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label-inner { animation: none; }
+          </style>`,
+        }}
+      />
+      <h1 className={styles.greeting}>
+        {greeting.map((line, index) => (
+          <span key={index} className={`${styles.greetingLine} ${styles.introMask}`}>
+            <span className={styles.introTarget}>{line}</span>
+          </span>
+        ))}
+      </h1>
       <nav className={styles.menu} aria-label={t.mainMenu}>
         {menu.map((key) => (
-          <Link key={key} className="link" href={localePath(locale, `/${key}/`)} prefetch={false}>
-            {t.nav[key]}
+          <Link
+            key={key}
+            className={`link ${styles.introMask}`}
+            href={localePath(locale, `/${key}/`)}
+            prefetch={false}
+          >
+            <span className={styles.introTarget}>{t.nav[key]}</span>
           </Link>
         ))}
       </nav>
-      <div className={styles.lang}>
-        <LanguageToggle locale={locale} />
+      <div className={`${styles.lang} ${styles.introMask}`}>
+        <LanguageToggle locale={locale} className={styles.introTarget} />
       </div>
-      <SiteCarousel locale={locale} />
+      <SiteCarousel locale={locale} intro={intro} onIntroStart={startIntro} />
       <script
         data-model={process.env.CAROUSEL_GZIP}
         data-studio={process.env.STUDIO_GZIP}

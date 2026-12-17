@@ -5,6 +5,7 @@
   light, see studio.ts). Renders only when something moves (frameloop "demand").
 */
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
+import { cubicBezier } from 'motion';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { carouselLoader, studioLoader } from './sceneAssets';
@@ -27,6 +28,8 @@ const FOLLOW_PITCH = 0.02;
 const FOLLOW_OMEGA = 5.5;
 /** let the transition from poster to 3D finish before following the pointer */
 const FOLLOW_AFTER = 500;
+/** The page-entry curve measured from the reference recording. */
+const easeSwift = cubicBezier(0.23, 0.88, 0.26, 0.92);
 
 interface Follow {
   /** pointer in the window, -1..1 from the centre, y up */
@@ -265,13 +268,27 @@ function Model({ rig, url, shadows, follow, onReady }: ModelProps) {
     const dt = delta > 0.25 ? 1 / 60 : Math.min(delta, 0.1);
     let moving = false;
 
-    const omega = rig.dragging ? 30 : rig.omega;
-    [rig.value, rig.velocity] = spring(rig.value, rig.velocity, rig.target, omega, dt);
-    if (Math.abs(rig.value - rig.target) < 1e-4 && Math.abs(rig.velocity) < 1e-3) {
-      rig.value = rig.target;
+    if (rig.introSpin) {
+      const spin = rig.introSpin;
+      const progress = Math.min(1, Math.max(0, (performance.now() - spin.start) / spin.duration));
+      rig.value = spin.from + (spin.to - spin.from) * easeSwift(progress);
       rig.velocity = 0;
+      if (progress >= 1) {
+        rig.value = spin.to;
+        rig.target = spin.to;
+        rig.introSpin = null;
+      } else {
+        moving = true;
+      }
     } else {
-      moving = true;
+      const omega = rig.dragging ? 30 : rig.omega;
+      [rig.value, rig.velocity] = spring(rig.value, rig.velocity, rig.target, omega, dt);
+      if (Math.abs(rig.value - rig.target) < 1e-4 && Math.abs(rig.velocity) < 1e-3) {
+        rig.value = rig.target;
+        rig.velocity = 0;
+      } else {
+        moving = true;
+      }
     }
     parts.turn.rotation.y = rig.value;
 

@@ -25,6 +25,14 @@
   white-space: pre;
 }
 
+.sentence {
+  transition: color 160ms var(--ease-out);
+}
+
+.sentenceMuted {
+  color: var(--muted);
+}
+
 /* The photo starts 117px below the first line at desktop, 93px on mobile. */
 .photo {
   position: absolute;
@@ -38,6 +46,13 @@
   user-select: none;
   -webkit-user-select: none;
   cursor: grab;
+  transform: translate3d(var(--follow-x, 0px), var(--follow-y, 0px), 0);
+  transition: transform 260ms var(--ease-out);
+  will-change: transform;
+}
+
+.photo[data-dragging] {
+  transition: none;
 }
 
 .image {
@@ -71,5 +86,12 @@
   .photo {
     --u: calc(0.46742 * var(--m));
     top: calc(93 * var(--m));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .sentence {
+    transition: none;
   }
 }

@@ -8,10 +8,13 @@ export default function CarouselDots({
   current,
   locale,
   onSelect,
+  showCurrentLabel = true,
 }: {
   current: number;
   locale: Locale;
   onSelect: (index: number) => void;
+  /** The 3D view puts the current title below the rabbit's red dot instead. */
+  showCurrentLabel?: boolean;
 }) {
   return (
     <nav className="hc-dots" aria-label={ui[locale].projects}>
@@ -24,9 +27,11 @@ export default function CarouselDots({
           aria-label={`${project.num} ${dotTitle(project, locale)}`}
           onClick={() => onSelect(index)}
         >
-          <span className="hc-dot__label" aria-hidden="true">
-            <span className="hc-dot__label-inner">{dotTitle(project, locale)}</span>
-          </span>
+          {(index !== current || showCurrentLabel) && (
+            <span className="hc-dot__label" aria-hidden="true">
+              <span className="hc-dot__label-inner">{dotTitle(project, locale)}</span>
+            </span>
+          )}
         </button>
       ))}
     </nav>

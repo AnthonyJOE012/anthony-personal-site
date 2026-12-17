@@ -173,12 +173,14 @@ export default function HomeCarousel({
   const project = projects[cardProject];
   const href = navigate ? projectHref(project, locale) : undefined;
   const posterNumber = projects[readyAt ?? current].num;
+  const currentTitle = dotTitle(projects[current], locale);
 
   return (
     <div className="hc" style={style}>
       <CarouselDots
         current={current}
         locale={locale}
+        showCurrentLabel={mode !== '3d'}
         onSelect={(index) => {
           closeCard();
           goTo(index);
@@ -232,12 +234,16 @@ export default function HomeCarousel({
             ref={beaconRef}
             type="button"
             className="hc-beacon"
-            aria-label={`${projects[current].num} ${dotTitle(projects[current], locale)}`}
+            aria-label={`${projects[current].num} ${currentTitle}`}
             tabIndex={-1}
             hidden={cardOpen || holdCards.length > 0}
             onClick={onBeaconClick}
             {...{ [POINTER_MAGNET_PAUSED_ATTR]: '' }}
-          />
+          >
+            <span className="hc-beacon__label" aria-hidden="true">
+              <span className="hc-beacon__label-inner">{currentTitle}</span>
+            </span>
+          </button>
         )}
 
         <ProjectCard
@@ -261,7 +267,7 @@ export default function HomeCarousel({
       </div>
 
       <p className="visually-hidden" aria-live="polite">
-        {projects[current].num} {dotTitle(projects[current], locale)}
+        {projects[current].num} {currentTitle}
       </p>
     </div>
   );

@@ -23,7 +23,7 @@ test('the opening starts text and turntable together, turns once, and replays on
       /introReveal/i.test((animation as CssAnimation).animationName || ''),
     );
     const targets = [
-      ...document.querySelectorAll('[class*="_introTarget"], .hc-dot[aria-current="true"] .hc-dot__label-inner'),
+      ...document.querySelectorAll('[class*="_introTarget"], .hc-beacon__label-inner'),
     ];
     return {
       animationCount: animations.length,
@@ -67,6 +67,10 @@ test.describe('with prefers-reduced-motion', () => {
     const errors = trackErrors(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.hc-stage')).toHaveAttribute('data-mode', 'static');
+    await expect(page.locator('.hc-dot[aria-current="true"] .hc-dot__label-inner')).toHaveText(
+      'Meeting Follow-up Agent',
+    );
+    await expect(page.locator('.hc-beacon')).toHaveCount(0);
     expect(await page.locator('main').getAttribute('data-home-intro')).toBeNull();
     expect(
       await page.evaluate(

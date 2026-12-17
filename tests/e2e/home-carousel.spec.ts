@@ -77,3 +77,30 @@ test('wheel down turns to the next project clockwise', async ({ page }) => {
   await waitForSettled(page);
   expect((await rigState(page))!.target - start).toBeCloseTo(-Math.PI / 6, 3);
 });
+
+test('the top progress dots are black, the beacon stays red, and the current title sits below it', async ({ page }) => {
+  await page.goto('/?hc-debug', { waitUntil: 'domcontentloaded' });
+  await waitForIntroStart(page);
+  await waitForIntroEnd(page);
+  await waitForSettled(page);
+  const colors = await page.evaluate(() =>
+    [...document.querySelectorAll('.hc-dot')].map(
+      (dot) => getComputedStyle(dot, '::before').backgroundColor,
+    ),
+  );
+  expect(colors).toEqual(Array(7).fill('rgb(0, 0, 0)'));
+  expect(
+    await page.locator('.hc-beacon').evaluate((beacon) => getComputedStyle(beacon).backgroundColor),
+  ).toBe('rgb(255, 0, 0)');
+  await expect(page.locator('.hc-dot[aria-current="true"] .hc-dot__label')).toHaveCount(0);
+  await expect(page.locator('.hc-beacon__label-inner')).toHaveText('Meeting Follow-up Agent');
+  const beaconBox = await page.locator('.hc-beacon').boundingBox();
+  const labelBox = await page.locator('.hc-beacon__label').boundingBox();
+  if (!beaconBox || !labelBox) throw new Error('Beacon label is not visible');
+  expect(labelBox.y).toBeGreaterThanOrEqual(beaconBox.y + beaconBox.height);
+  expect(Math.abs(labelBox.x + labelBox.width / 2 - (beaconBox.x + beaconBox.width / 2))).toBeLessThan(2);
+
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => currentProject(page)).toBe(2);
+  await expect(page.locator('.hc-beacon__label-inner')).toHaveText('AI Shopping Agent');
+});

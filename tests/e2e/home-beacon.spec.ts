@@ -137,9 +137,10 @@ test('the small project card magnetises, fuses into a pointer-following card, an
     );
   }).toBe(true);
 
-  // Cross the invisible circle: the card folds back into the small project card and the cursor returns.
+  // Leave the whole judgement area (circle plus the card's stay area, beyond its pull radius):
+  // the card folds back into the small project card and the cursor returns.
   const fresh = await getField(page);
-  await page.mouse.move(fresh.clientX + fresh.radius + 30, fresh.clientY);
+  await page.mouse.move(fresh.clientX, fresh.clientY - fresh.radius - 130);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'idle');
   await expect(card).not.toHaveClass(/is-open/);
   await expect(card).not.toHaveAttribute('data-floating', '');

@@ -7,6 +7,8 @@ export const BEACON_PULL_MAX = 26;
 export const BEACON_FUSE_RADIUS = 30;
 /** How much of the card's half-size moves back towards the rabbit (it now overlaps a little). */
 export const BEACON_CARD_OVERLAP = 0.2;
+/** Diagonal down-left shift, as a fraction of one mini-card width. */
+export const BEACON_CARD_SHIFT_RATIO = 0.45;
 /** The invisible judgement circle encloses the rabbit's projected bounding box with 15% room. */
 export const BEACON_CIRCLE_SCALE = 1.15;
 
@@ -43,7 +45,7 @@ export function beaconCardCenter(
 ): BeaconPoint {
   const overlapCenterX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
   const overlapCenterY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
-  const diagonal = (halfWidth * 2) / Math.SQRT2;
+  const diagonal = (halfWidth * 2 * BEACON_CARD_SHIFT_RATIO) / Math.SQRT2;
   return {
     x: overlapCenterX - diagonal,
     y: overlapCenterY + diagonal,

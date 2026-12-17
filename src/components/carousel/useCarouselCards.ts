@@ -5,10 +5,13 @@ import { projects } from '../../data/projects';
 import type { Rig } from './controller';
 import { projectTheta, wrap } from './rig';
 
+export type CardOrigin = 'rabbit' | 'beacon';
+
 /** Card state and callbacks shared by pointer handling and the carousel markup. */
 export function useCarouselCards(rig: Rig) {
   const [cardOpen, setCardOpen] = useState(false);
   const [cardProject, setCardProject] = useState(0);
+  const [cardOrigin, setCardOrigin] = useState<CardOrigin>('rabbit');
   const [holdCards, setHoldCards] = useState<number[]>([]);
 
   const cardRef = useRef<HTMLAnchorElement>(null);
@@ -19,7 +22,7 @@ export function useCarouselCards(rig: Rig) {
   useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
   const openCard = useCallback(
-    (index: number) => {
+    (index: number, origin: CardOrigin = 'rabbit') => {
       if (cardIndex.current !== index) {
         cardIndex.current = index;
         setCardProject(index);
@@ -27,6 +30,7 @@ export function useCarouselCards(rig: Rig) {
         rig.liftTarget[index] = 1;
         rig.invalidate();
       }
+      setCardOrigin(origin);
       setCardOpen(true);
     },
     [rig],
@@ -56,6 +60,7 @@ export function useCarouselCards(rig: Rig) {
   return {
     cardOpen,
     cardProject,
+    cardOrigin,
     holdCards,
     setHoldCards,
     cardRef,

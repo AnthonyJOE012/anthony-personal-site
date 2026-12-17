@@ -101,13 +101,15 @@ export function useCarouselBeacon({
 
   const startFollowing = useCallback(() => {
     if (followingRef.current) return;
+    cardRef.current?.style.setProperty('--hc-morph-from-x', '0px');
+    cardRef.current?.style.setProperty('--hc-morph-from-y', '0px');
     const small = beaconRef.current?.getBoundingClientRect();
     grabOffset.current = small
       ? { x: small.left - pointer.current.x, y: small.bottom - pointer.current.y }
       : { x: 0, y: 0 };
     followingRef.current = true;
     setFollowing(true);
-    openCard(currentRef.current);
+    openCard(currentRef.current, 'beacon');
     followCardAt(pointer.current.x, pointer.current.y);
     rig.invalidate();
   }, [currentRef, followCardAt, openCard, pointer, rig]);
@@ -175,9 +177,29 @@ export function useCarouselBeacon({
   const onBeaconClick = useCallback(() => {
     if (cardOpen) return;
     // This is the touch entry point. A mouse usually fuses on pointermove before a click.
-    openCard(currentRef.current);
+    const beacon = beaconRef.current;
+    const stage = stageRef.current;
+    const card = cardRef.current;
+    const rect = rig.rect(currentRef.current);
+    if (beacon && stage && card && rect) {
+      const small = beacon.getBoundingClientRect();
+      const box = stage.getBoundingClientRect();
+      const panel = card.firstElementChild;
+      const width = panel instanceof HTMLElement ? panel.offsetWidth : 0;
+      const height = panel instanceof HTMLElement ? panel.offsetHeight : 0;
+      const vw = document.documentElement.clientWidth;
+      const margin = vw < 900 ? (vw * 26) / 402 : (vw * 88) / 1920;
+      const min = margin - box.left;
+      const max = vw - margin - width - box.left;
+      const x = Math.min(Math.max(rect.cx, min), Math.max(min, max));
+      const y = rect.top - (height * 171) / 225;
+      card.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      card.style.setProperty('--hc-morph-from-x', `${small.left - box.left - x}px`);
+      card.style.setProperty('--hc-morph-from-y', `${small.top - box.top - y}px`);
+    }
+    openCard(currentRef.current, 'beacon');
     rig.invalidate();
-  }, [cardOpen, currentRef, openCard, rig]);
+  }, [cardOpen, cardRef, currentRef, openCard, rig, stageRef]);
 
   return { beaconRef, onBeaconClick, following, isFollowing, sync, endFollowing };
 }

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { beaconCardCenter, beaconField } from '../../src/components/carousel/beacon';
 import type { RabbitRect } from '../../src/components/carousel/controller';
+import { EASE_SWIFT_CSS } from '../../src/motion';
 import {
   currentProject,
   trackErrors,
@@ -8,6 +9,16 @@ import {
   waitForIntroStart,
   waitForSettled,
 } from './helpers';
+
+type SmallSnapshot = {
+  left: number;
+  top: number;
+  bottom: number;
+  width: number;
+  height: number;
+  title: { left: number; top: number; width: number; height: number };
+  num: { left: number; top: number; width: number; height: number };
+};
 
 async function loadCarousel(page: Page) {
   await page.goto('/?hc-debug', { waitUntil: 'domcontentloaded' });
@@ -83,9 +94,9 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   expect(pulled!.x).toBeLessThan(resting!.x - 1);
   expect(pulled!.x).toBeGreaterThan(resting!.x - 26);
 
-  // Capture the small card's rendered bottom-left just before the fusion pointermove runs.
+  // Capture the small card's rendered box and text just before the fusion pointermove runs.
   await page.evaluate(() => {
-    const w = window as unknown as { __lastSmallCardBox?: { left: number; bottom: number } };
+    const w = window as unknown as { __lastSmallCardBox?: SmallSnapshot };
     w.__lastSmallCardBox = undefined;
     document.addEventListener(
       'pointermove',
@@ -93,7 +104,17 @@ test('the small project card magnetises, fuses into a pointer-following card, an
         const small = document.querySelector('.hc-beacon');
         if (!small) return;
         const box = small.getBoundingClientRect();
-        w.__lastSmallCardBox = { left: box.left, bottom: box.bottom };
+        const title = small.querySelector('.hc-beacon__title')!.getBoundingClientRect();
+        const num = small.querySelector('.hc-beacon__num')!.getBoundingClientRect();
+        w.__lastSmallCardBox = {
+          left: box.left,
+          top: box.top,
+          bottom: box.bottom,
+          width: box.width,
+          height: box.height,
+          title: { left: title.left, top: title.top, width: title.width, height: title.height },
+          num: { left: num.left, top: num.top, width: num.width, height: num.height },
+        };
       },
       { capture: true, once: true },
     );
@@ -105,11 +126,63 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
   await expect(card).toHaveClass(/is-open/);
   await expect(card).toHaveAttribute('data-floating', '');
+  await expect(card).toHaveAttribute('data-morph', '');
   await expect(beacon).toBeHidden();
-  const smallCorner = await page.evaluate(
-    () => (window as unknown as { __lastSmallCardBox?: { left: number; bottom: number } }).__lastSmallCardBox ?? null,
+  const smallCorner = await page.evaluate<SmallSnapshot | null>(
+    () => (window as unknown as { __lastSmallCardBox?: SmallSnapshot }).__lastSmallCardBox ?? null,
   );
   expect(smallCorner).not.toBeNull();
+  if (!smallCorner) throw new Error('Small-card snapshot was not captured');
+
+  const animationStates = await card.evaluate((node) =>
+    [...node.querySelectorAll<HTMLElement>('.hc-card__panel, .hc-card__thumb, .hc-card__title, .hc-card__line, .hc-card__num')].map(
+      (element) => {
+        const style = getComputedStyle(element);
+        return {
+          name: style.animationName,
+          timing: style.animationTimingFunction,
+          duration: style.animationDuration,
+        };
+      },
+    ),
+  );
+  expect(animationStates.map((state) => state.name)).toEqual([
+    'hcCardExtend',
+    'hcCardThumbReveal',
+    'hcCardTitleMorph',
+    'hcCardLineMorph',
+    'hcCardNumMorph',
+  ]);
+  for (const state of animationStates) {
+    expect(state.timing).toBe(EASE_SWIFT_CSS);
+    expect(state.duration).toBe('1.4s');
+  }
+
+  // Freeze at t=0: the animated panel is exactly the small card, then it grows from there.
+  await card.evaluate((node) => {
+    node.getAnimations({ subtree: true }).forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 0;
+    });
+  });
+  await page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+  const frozenTitle = await card.locator('.hc-card__title').boundingBox();
+  const frozenNum = await card.locator('.hc-card__num').boundingBox();
+  if (!frozenTitle || !frozenNum) throw new Error('Morph text is not measurable');
+  expect(Math.abs(frozenTitle.x - smallCorner.title.left)).toBeLessThan(2.5);
+  expect(Math.abs(frozenTitle.y - smallCorner.title.top)).toBeLessThan(2.5);
+  expect(Math.abs(frozenNum.x - smallCorner.num.left)).toBeLessThan(2.5);
+  expect(Math.abs(frozenNum.y - smallCorner.num.top)).toBeLessThan(2.5);
+  const clip = await card
+    .locator('.hc-card__panel')
+    .evaluate((panel) => getComputedStyle(panel).clipPath);
+  const insets = clip.match(/[-\d.]+/g)?.map(Number) ?? [];
+  expect(insets[0]).toBeCloseTo(225 - smallCorner.height, 0);
+  expect(insets[1]).toBeCloseTo(363 - smallCorner.width, 0);
+  await card.evaluate((node) => node.getAnimations({ subtree: true }).forEach((animation) => animation.play()));
+
   await expect.poll(async () => {
     const corner = await panelBottomLeft(page);
     return corner && smallCorner ? Math.hypot(corner.x - smallCorner.left, corner.y - smallCorner.bottom) : 999;
@@ -189,6 +262,10 @@ test.describe('on a touch screen', () => {
     await beacon.tap();
     const card = page.locator('.hc-card:not(.hc-card--hold)');
     await expect(card).toHaveClass(/is-open/);
+    await expect(card).toHaveAttribute('data-morph', '');
+    expect(
+      await card.locator('.hc-card__panel').evaluate((panel) => getComputedStyle(panel).animationName),
+    ).toBe('hcCardExtend');
     await expect(card).not.toHaveAttribute('data-floating', '');
     await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'idle');
     await expect(beacon).toBeHidden();

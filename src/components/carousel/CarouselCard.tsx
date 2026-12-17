@@ -35,6 +35,7 @@ export function ProjectCard({
   href,
   open,
   floating = false,
+  morph = false,
   navigate,
   onNavigate,
 }: {
@@ -44,6 +45,8 @@ export function ProjectCard({
   href?: string;
   open: boolean;
   floating?: boolean;
+  /** Expanded from the small card: use the card-extending morph instead of the default rise. */
+  morph?: boolean;
   navigate: boolean;
   onNavigate?: (href: string) => void;
 }) {
@@ -53,6 +56,7 @@ export function ProjectCard({
       className={`hc-card${open ? ' is-open' : ''}`}
       href={href}
       data-floating={floating ? '' : undefined}
+      data-morph={morph ? '' : undefined}
       aria-hidden={!open}
       tabIndex={-1}
       onClick={(event) => {

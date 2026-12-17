@@ -10,8 +10,8 @@ export const ui = {
     back: '< back',
     index: 'index',
     // grey sidebar entries that have no page yet, and the words on an empty image block
-    soon: 'coming soon',
-    media: 'coming soon',
+    soon: 'Coming soon',
+    media: 'Coming soon',
     emailCopy: {
       hint: 'click to copy',
       copied: 'copied, on your clipboard',

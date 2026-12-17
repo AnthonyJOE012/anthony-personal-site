@@ -12,6 +12,8 @@
   --hc-shadow:
     0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
     0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
+  --hc-morph-duration: var(--intro-duration, 1400ms);
+  --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -304,13 +306,19 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   cursor: pointer;
 }
 
-/* The floating card grows from the small card's bottom-left corner towards the upper right. */
-.hc-card[data-floating] .hc-card__panel {
+/*
+  Opening from the small card (hover fuse or a phone tap on it): the panel is clipped to the
+  small card's exact rectangle at its bottom-left, then extends up-right to the full card.
+  Text and the grey thumb animate on the same clock and the same swift cubic-bezier as the
+  intro turntable spin and text reveal.
+*/
+.hc-card[data-morph] .hc-card__panel {
   transform-origin: left bottom;
 }
 
-.hc-card.is-open[data-floating] .hc-card__panel {
-  animation: hcCardBloom var(--t-card) var(--ease-out) both;
+.hc-card.is-open[data-morph] .hc-card__panel {
+  transition: none;
+  animation: hcCardExtend var(--hc-morph-duration) var(--hc-morph-ease) backwards;
 }
 
 /* The pointer can stay slightly left of the card after fusion; keep the card clickable there. */
@@ -320,15 +328,20 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   inset: -30px;
 }
 
-@keyframes hcCardBloom {
+@keyframes hcCardExtend {
   from {
-    opacity: 0;
-    scale: 0.12;
+    opacity: 1;
+    clip-path: inset(
+      calc(225 * var(--u) - 4.65 * var(--hc-label-size))
+      calc(363 * var(--u) - 9.85 * var(--hc-label-size)) 0 0
+    );
+    transform: translate(var(--hc-morph-from-x, 0px), var(--hc-morph-from-y, 0px));
   }
 
   to {
     opacity: 1;
-    scale: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
   }
 }
 
@@ -341,6 +354,20 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   background: var(--placeholder);
 }
 
+.hc-card.is-open[data-morph] .hc-card__thumb {
+  animation: hcCardThumbReveal var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+}
+
+@keyframes hcCardThumbReveal {
+  from {
+    width: 1px;
+  }
+
+  to {
+    width: calc(190 * var(--u));
+  }
+}
+
 .hc-card__title,
 .hc-card__line,
 .hc-card__num {
@@ -349,8 +376,36 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 }
 
 .hc-card__title {
+  --hc-title-from-size: var(--hc-label-size);
   top: calc(17 * var(--u));
   white-space: pre-line;
+}
+
+.hc-card__title:lang(zh) {
+  --hc-title-from-size: calc(0.8 * var(--hc-label-size));
+}
+
+.hc-card.is-open[data-morph] .hc-card__title {
+  animation: hcCardTitleMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+}
+
+@keyframes hcCardTitleMorph {
+  from {
+    transform: translate(
+      calc(0.55 * var(--hc-label-size) - 223 * var(--u)),
+      calc(
+        225 * var(--u) - 4.65 * var(--hc-label-size) + 0.355 * var(--hc-label-size) - 17 * var(--u)
+      )
+    );
+    font-size: var(--hc-title-from-size);
+    line-height: calc(var(--hc-title-from-size) * 1.15);
+  }
+
+  to {
+    transform: none;
+    font-size: calc(20 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
 }
 
 .hc-card__line {
@@ -359,10 +414,50 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   color: var(--muted);
 }
 
+.hc-card.is-open[data-morph] .hc-card__line {
+  animation: hcCardLineMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+}
+
+@keyframes hcCardLineMorph {
+  from {
+    opacity: 0;
+    transform: translateY(calc(14 * var(--u)));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .hc-card__num {
+  left: auto;
+  right: calc(107 * var(--u));
   top: calc(172 * var(--u));
   font-size: calc(32 * var(--u));
   line-height: 1.15;
+}
+
+.hc-card.is-open[data-morph] .hc-card__num {
+  animation: hcCardNumMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+}
+
+@keyframes hcCardNumMorph {
+  from {
+    top: calc(225 * var(--u) - 4.65 * var(--hc-label-size) + 0.45 * var(--hc-label-size));
+    right: calc(
+      363 * var(--u) - 9.85 * var(--hc-label-size) + 0.725 * var(--hc-label-size)
+    );
+    font-size: calc(1.6 * var(--hc-label-size));
+    line-height: 1;
+  }
+
+  to {
+    top: calc(172 * var(--u));
+    right: calc(107 * var(--u));
+    font-size: calc(32 * var(--u));
+    line-height: 1.15;
+  }
 }
 
 @media (max-width: 899px) {
@@ -402,6 +497,14 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   }
 
   [data-home-intro] .hc-beacon__inner {
+    animation: none;
+  }
+
+  .hc-card.is-open[data-morph] .hc-card__panel,
+  .hc-card.is-open[data-morph] .hc-card__thumb,
+  .hc-card.is-open[data-morph] .hc-card__title,
+  .hc-card.is-open[data-morph] .hc-card__line,
+  .hc-card.is-open[data-morph] .hc-card__num {
     animation: none;
   }
 }

@@ -88,15 +88,15 @@ test('the current project is a PDF-style mini card while the top progress dots s
     '01 Meeting Follow-up Agent',
     '02 AI Shopping Agent',
     '03 Live Task List',
-    '04 coming soon',
-    '05 coming soon',
-    '06 coming soon',
-    '07 coming soon',
-    '08 coming soon',
-    '09 coming soon',
-    '10 coming soon',
-    '11 coming soon',
-    '12 coming soon',
+    '04 Coming soon',
+    '05 Coming soon',
+    '06 Coming soon',
+    '07 Coming soon',
+    '08 Coming soon',
+    '09 Coming soon',
+    '10 Coming soon',
+    '11 Coming soon',
+    '12 Coming soon',
   ]);
   const colors = await page.evaluate(() =>
     [...document.querySelectorAll('.hc-dot')].map(
@@ -130,7 +130,7 @@ test('the current project is a PDF-style mini card while the top progress dots s
   await page.locator('.hc-dot').nth(7).click();
   await expect.poll(() => currentProject(page)).toBe(8);
   await waitForSettled(page);
-  await expect.poll(() => page.locator('.hc-beacon__title').textContent()).toBe('coming soon');
+  await expect.poll(() => page.locator('.hc-beacon__title').textContent()).toBe('Coming soon');
   expect(await page.locator('.hc-beacon__num').textContent()).toBe('08');
 });
 

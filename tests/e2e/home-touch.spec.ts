@@ -91,6 +91,7 @@ test.describe('existing touch gestures stay available', () => {
     await page.touchscreen.tap(point.x, point.y);
     await expect(card).toHaveClass(/is-open/);
     await expect(card).not.toHaveAttribute('data-floating', '');
+    await expect(card).not.toHaveAttribute('data-morph', '');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await waitForIntroStart(page);

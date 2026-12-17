@@ -105,7 +105,7 @@ export function projectBySlug(slug: string): Project | undefined {
 
 /**
   Figma work sidebar, group "others": smaller pieces outside the twelve projects.
-  The ones without a block yet are grey and say "coming soon" after their kind.
+  The ones without a block yet are grey and say "Coming soon" after their kind.
 */
 export interface OtherWork {
   key: string;

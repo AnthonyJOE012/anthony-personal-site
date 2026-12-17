@@ -146,7 +146,7 @@ export default function HomeCarousel({
   );
 
   const cards = useCarouselCards(rig);
-  const { cardOpen, cardProject, holdCards, cardRef, holdCardRefs, closeCard } = cards;
+  const { cardOpen, cardProject, cardOrigin, holdCards, cardRef, holdCardRefs, closeCard } = cards;
 
   const { goTo } = useCarouselTurns({
     rig,
@@ -256,6 +256,7 @@ export default function HomeCarousel({
           navigate={navigate}
           onNavigate={onNavigate}
           floating={beaconFollowing}
+          morph={cardOrigin === 'beacon'}
         />
 
         <HoldCards

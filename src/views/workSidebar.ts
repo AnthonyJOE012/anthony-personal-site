@@ -10,7 +10,7 @@ export function workSidebar(locale: Locale): SidebarGroup[] {
       title: workGroups.work[locale],
       items: projects.map((p) => ({
         key: p.num,
-        // a project without a page yet is a grey "coming soon"
+        // a project without a page yet is a grey "Coming soon"
         label: p.slug ? p.title[locale] : ui[locale].soon,
         href: p.slug ? `#p${p.num}` : undefined,
       })),

@@ -73,8 +73,6 @@ test('the small project card magnetises, fuses into a pointer-following card, an
       resting!.y - (stageTop + expectedCenter.y),
     ),
   ).toBeLessThan(2);
-  expect(beaconBox.x).toBeLessThan(stageLeft + field.rect.right);
-  expect(beaconBox.y + beaconBox.height).toBeGreaterThan(stageTop + field.rect.top);
 
   // Near the card's left edge (70px away): magnetised, but not fused yet.
   await page.mouse.move(resting!.x - halfWidth - 70, resting!.y);

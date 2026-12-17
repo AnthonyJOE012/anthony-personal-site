@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   BEACON_CIRCLE_SCALE,
   BEACON_CARD_OVERLAP,
+  BEACON_CARD_RIGHT,
   BEACON_CARD_SHIFT_RATIO,
+  BEACON_CARD_UP,
   BEACON_PULL_RADIUS,
   beaconCardCenter,
   beaconCardGap,
@@ -17,15 +19,33 @@ const halfWidth = 98.5;
 const halfHeight = 46.5;
 
 describe('beaconCardCenter', () => {
-  it('moves the slightly-overlapping card 45% of one card-width down-left at 45°', () => {
+  it('moves the card down-left at 45°, then right 99px and up 80px on desktop', () => {
     const center = beaconCardCenter(rect, halfWidth, halfHeight);
     const overlapX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
     const overlapY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
-    expect(center.x).toBeCloseTo(overlapX - halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO);
-    expect(center.y).toBeCloseTo(overlapY + halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO);
-    expect(Math.hypot(center.x - overlapX, center.y - overlapY)).toBeCloseTo(
-      halfWidth * 2 * BEACON_CARD_SHIFT_RATIO,
+    expect(center.x).toBeCloseTo(
+      overlapX - halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO + BEACON_CARD_RIGHT,
     );
+    expect(center.y).toBeCloseTo(
+      overlapY + halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_UP,
+    );
+    expect(Math.hypot(center.x - overlapX, center.y - overlapY)).toBeCloseTo(
+      Math.hypot(
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_RIGHT,
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_UP,
+      ),
+    );
+  });
+
+  it('scales the desktop-standard 99/80 correction with the card width', () => {
+    const scale = 0.7;
+    const center = beaconCardCenter(rect, halfWidth * scale, halfHeight * scale);
+    const beforeCorrectionX =
+      rect.right + halfWidth * scale * (1 - BEACON_CARD_OVERLAP) - halfWidth * scale * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO;
+    const beforeCorrectionY =
+      rect.top - halfHeight * scale * (1 - BEACON_CARD_OVERLAP) + halfWidth * scale * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO;
+    expect(center.x - beforeCorrectionX).toBeCloseTo(BEACON_CARD_RIGHT * scale);
+    expect(center.y - beforeCorrectionY).toBeCloseTo(-BEACON_CARD_UP * scale);
   });
 });
 

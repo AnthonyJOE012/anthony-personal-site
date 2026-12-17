@@ -9,6 +9,10 @@ export const BEACON_FUSE_RADIUS = 30;
 export const BEACON_CARD_OVERLAP = 0.2;
 /** Diagonal down-left shift, as a fraction of one mini-card width. */
 export const BEACON_CARD_SHIFT_RATIO = 0.45;
+/** Desktop-standard correction after the diagonal shift (scaled with the card on smaller screens). */
+export const BEACON_CARD_DESKTOP_WIDTH = 197;
+export const BEACON_CARD_RIGHT = 99;
+export const BEACON_CARD_UP = 80;
 /** The invisible judgement circle encloses the rabbit's projected bounding box with 15% room. */
 export const BEACON_CIRCLE_SCALE = 1.15;
 
@@ -35,8 +39,8 @@ export function beaconField(rect: RabbitRect): BeaconField {
 }
 
 /**
- * Centre of the resting small card: slightly in from the rabbit's top-right corner, then
- * another card-width diagonally down-left (45°).
+ * Centre of the resting small card: slightly in from the rabbit's top-right corner, a card-width
+ * diagonally down-left (45°), then the desktop-standard 99px right / 80px up correction.
  */
 export function beaconCardCenter(
   rect: RabbitRect,
@@ -46,9 +50,10 @@ export function beaconCardCenter(
   const overlapCenterX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
   const overlapCenterY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
   const diagonal = (halfWidth * 2 * BEACON_CARD_SHIFT_RATIO) / Math.SQRT2;
+  const desktopScale = (halfWidth * 2) / BEACON_CARD_DESKTOP_WIDTH;
   return {
-    x: overlapCenterX - diagonal,
-    y: overlapCenterY + diagonal,
+    x: overlapCenterX - diagonal + BEACON_CARD_RIGHT * desktopScale,
+    y: overlapCenterY + diagonal - BEACON_CARD_UP * desktopScale,
   };
 }
 

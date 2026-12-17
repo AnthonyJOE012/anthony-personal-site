@@ -20,14 +20,14 @@ export default function WorkView({ locale }: { locale: Locale }) {
         {listed.map((p) => (
           <section key={p.num} id={`p${p.num}`} className={styles.block}>
             <Link className={styles.stage} href={projectHref(p, locale)} aria-label={p.title[locale]}>
-              {t.media}
+              {t.soon}
             </Link>
             <h2 className={styles.title}>{p.title[locale]}</h2>
           </section>
         ))}
         {extra.map((o) => (
           <section key={o.key} id={o.key} className={styles.block}>
-            <div className={styles.stage}>{t.media}</div>
+            <div className={styles.stage}>{t.soon}</div>
             <h2 className={styles.title}>{o.title[locale]}</h2>
           </section>
         ))}

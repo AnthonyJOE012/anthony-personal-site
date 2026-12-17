@@ -25,6 +25,9 @@ export interface Project {
   facts?: Record<Locale, ProjectFacts>;
 }
 
+/** Shown for a project slot that has no name or content yet. */
+const soon = { en: 'coming soon', zh: '即将到来' } as const;
+
 export const projects: Project[] = [
   {
     num: '01',
@@ -70,9 +73,9 @@ export const projects: Project[] = [
     num,
     slug: null,
     seat: ['seat_01', 'seat_07', 'seat_06', 'seat_05'][i],
-    title: { en: '[Project title]', zh: '[项目名]' },
-    cardTitle: { en: '[Project\ntitle]', zh: '[项目名]' },
-    line: { en: '[One line about the project]', zh: '[一句话介绍项目]' },
+    title: soon,
+    cardTitle: soon,
+    line: { en: '', zh: '' },
   })),
 ];
 
@@ -101,9 +104,9 @@ export interface OtherWork {
 
 export const others: OtherWork[] = [
   { key: 'la-ronde', title: { en: '3D · La Ronde', zh: '3D · La Ronde' }, ready: true },
-  { key: 'brand-1', title: { en: 'brand · coming soon', zh: '品牌 · 即将到来' }, ready: false },
-  { key: 'brand-2', title: { en: 'brand · coming soon', zh: '品牌 · 即将到来' }, ready: false },
-  { key: 'poster-1', title: { en: 'poster · coming soon', zh: '海报 · 即将到来' }, ready: false },
+  { key: 'brand-1', title: soon, ready: false },
+  { key: 'brand-2', title: soon, ready: false },
+  { key: 'poster-1', title: soon, ready: false },
 ];
 
 /** Section heading words of the work sidebar. */

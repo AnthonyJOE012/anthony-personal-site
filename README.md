@@ -72,6 +72,7 @@ public/
   images/anthony.webp        about 页的头像（548 × 731，来自 Downloads 里的原始 PNG）
   images/carousel/p*.webp    电脑端静态首帧，每个项目一张
   images/carousel/m*.webp    手机端静态首帧，每个项目一张
+  fonts/OPTIBank-Script.otf   about 照片签名的 OPTIBank Script 字体
   env/studio.hdr             从 blend 烘焙的影棚环境光（不含 01 主灯，主灯在代码里）
   scene-cache/               `npm run build` 生成的版本化 gzip 文件（不入库；原始文件作为回退）
 tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本

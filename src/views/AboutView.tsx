@@ -17,7 +17,14 @@ export default function AboutView({ locale }: { locale: Locale }) {
     <SubPage locale={locale} title={ui[locale].nav.about} className={styles.about}>
       <p className={styles.text}>{text[locale]}</p>
       <figure className={styles.photo}>
-        <div className={styles.image} role="img" aria-label="Anthony" />
+        <img
+          className={styles.image}
+          src="/images/anthony.webp"
+          width={548}
+          height={731}
+          alt="Anthony"
+          decoding="async"
+        />
         <figcaption className={styles.signature}>Anthony</figcaption>
       </figure>
     </SubPage>

@@ -56,21 +56,19 @@
   Chinese (Figma zh / work, zh / craft): the sidebar is set at 0.8 of the Latin size
   (headings 32, items 25.6), so a Chinese character stands about as tall as a Latin capital.
   Each line keeps the height of the Latin one (line height x1.25), so headings and items sit
-  on the same rows as in English. Desktop only: there is no Chinese phone frame yet.
+  on the same rows as in English. The responsive type tokens make the same rule hold on phones.
 */
-@media (min-width: 900px) {
-  .aside:lang(zh) {
-    --link-lh: 1.4375;
-  }
+.aside:lang(zh) {
+  --link-lh: 1.4375;
+}
 
-  .aside:lang(zh) .heading {
-    font-size: calc(0.8 * var(--fs-heading));
-    line-height: 1.4375;
-  }
+.aside:lang(zh) .heading {
+  font-size: calc(0.8 * var(--fs-heading));
+  line-height: 1.4375;
+}
 
-  .aside:lang(zh) .list {
-    font-size: calc(0.8 * var(--fs-body));
-  }
+.aside:lang(zh) .list {
+  font-size: calc(0.8 * var(--fs-body));
 }
 
 .content {

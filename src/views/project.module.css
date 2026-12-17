@@ -66,9 +66,17 @@
 }
 
 /*
-  Chinese (Figma zh / work / 01): labels and values at 0.8 of the Latin size, labels at
-  y 69 and 188, values 11 px under their label.
+  Chinese (Figma zh / work / 01): labels and values at 0.8 of the Latin size. On desktop the
+  labels sit at y 69 and 188, with values 11 px under their label.
 */
+.facts:lang(zh) dt {
+  font-size: calc(0.8 * max(13px, calc(22.11 * var(--u))));
+}
+
+.facts:lang(zh) dd {
+  font-size: calc(0.8 * max(12px, calc(20.41 * var(--u))));
+}
+
 @media (min-width: 900px) {
   .facts:lang(zh) {
     grid-template-rows: minmax(calc(81.11 * var(--u)), auto) auto;
@@ -76,13 +84,8 @@
     margin-top: calc(4 * var(--u));
   }
 
-  .facts:lang(zh) dt {
-    font-size: max(12px, calc(17.69 * var(--u)));
-  }
-
   .facts:lang(zh) dd {
     margin-top: calc(11 * var(--u));
-    font-size: max(12px, calc(16.33 * var(--u)));
   }
 }
 

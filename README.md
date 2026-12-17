@@ -8,6 +8,7 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 - [Next.js 16](https://nextjs.org)（App Router）静态导出：`npm run build` 把整站生成纯 HTML、CSS、JS，放在 `out/`，不需要服务器
 - React 19.3、TypeScript
 - three.js 0.187 + React Three Fiber 9 + drei 10：首页 3D 木马
+- 首页先显示与当前项目匹配的静态首帧；模型和影棚图的原始文件与 gzip 版本并行下载，3D 第一帧就绪后淡入。无 WebGL、reduced motion、Save-Data 或资源加载失败时继续显示静态图
 - [Motion](https://motion.dev) 15（原 Framer Motion）：页面里的动效，`import { motion } from 'motion/react'`
 - cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已装好，还没用上
 - 原生 CSS 变量 + CSS Modules：`src/styles/tokens.css` 对应 Figma 的 site 变量和文字样式，每个页面一个 `.module.css`
@@ -38,7 +39,7 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 
 中文页在 `/zh/` 下，文件在 `src/app/(zh)/zh/`，和英文一一对应。中英两个网址共用 `src/views/` 里同一份内容，按语言换文字，改一处两边都变。
 
-中文页有几处字比英文小：侧栏、首页的问候和菜单、项目页的信息栏都是英文字号的 0.8 倍（Figma 中文画板的做法，汉字这样和英文大写字母差不多高）。这些规则写在各页 `.module.css` 里带 `:lang(zh)` 的地方，只在电脑端生效；中文的红块比英文高，在 `global.css` 的 `.link:lang(zh)`。
+中文页有几处字比英文小：侧栏、首页的问候和菜单、项目页的信息栏都是英文字号的 0.8 倍（Figma 中文画板的做法，汉字这样和英文大写字母差不多高）。这些规则写在各页 `.module.css` 里带 `:lang(zh)` 的地方，电脑端和手机端都适用；中文的红块比英文高，在 `global.css` 的 `.link:lang(zh)`。
 
 项目页开头的信息（类型、角色、周期、工具、工作范围）写在 `src/data/projects.ts` 每个项目的 `facts` 里，中英各一份，一行一个字符串。没写 `facts` 的项目只显示大标题和编号。
 
@@ -68,7 +69,11 @@ public/
   models/carousel.glb        3D 木马（Blender 导出后 meshopt 压缩，约 3.7 MB）
   models/rabbit-11.glb       contact 页实时 3D 版的兔子（约 250 KB，现在没在用）
   images/grandsaut-*.webp    contact 页的兔子：Blender 渲染的 GrandSaut，3200 宽和 1600 宽各一张
+  images/anthony.webp        about 页的头像（548 × 731，来自 Downloads 里的原始 PNG）
+  images/carousel/p*.webp    电脑端静态首帧，每个项目一张
+  images/carousel/m*.webp    手机端静态首帧，每个项目一张
   env/studio.hdr             从 blend 烘焙的影棚环境光（不含 01 主灯，主灯在代码里）
+  scene-cache/               `npm run build` 生成的版本化 gzip 文件（不入库；原始文件作为回退）
 tools/model/export_web.py    把 LaRonde-III.blend 转成网页用 glb 的脚本
 tools/model/attrs8.mjs       把烘焙的 _AO、_THIN 存成 1 字节
 tools/model/strip-pole.mjs   单独展示的兔子去掉穿杆的铜件和金环

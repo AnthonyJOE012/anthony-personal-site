@@ -28,6 +28,7 @@
   left: calc(25 * var(--u));
   width: calc(274 * var(--u));
   height: calc(365 * var(--u));
+  object-fit: cover;
   background: var(--placeholder);
 }
 

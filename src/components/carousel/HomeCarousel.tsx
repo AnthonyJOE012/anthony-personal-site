@@ -8,8 +8,8 @@
   the card and a tap on the card opens the project. Without WebGL, or with reduced motion,
   the poster of the current project stands in for the 3D view.
 */
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { projectHref, projects, type Locale } from '../../data/projects';
 import { createRig } from './controller';
 import { nearestProject, nextIndex, prevIndex, projectTheta, settle, shortestTo, turnTo } from './rig';
@@ -25,8 +25,9 @@ const STORAGE_KEY = 'carousel:project';
 export interface HomeCarouselProps {
   locale?: Locale;
   modelUrl?: string;
-  /** folder with p01.webp … p07.webp; leave out when there are no posters */
+  /** Pre-rendered matching views, p01.webp … p07.webp and mobile m01.webp … m07.webp. */
   posterBase?: string;
+  onSceneReady?: () => void;
   /** false inside the Figma code layer: cards and rabbits do not navigate */
   navigate?: boolean;
   /** how to open a project page; the site passes Next.js navigation, the default is a full page load */
@@ -35,12 +36,18 @@ export interface HomeCarouselProps {
   style?: CSSProperties;
 }
 
-function canUseWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch {
-    return false;
+// Let the real canvas create the only WebGL context. If the GPU, scene chunk,
+// or both copies of an asset fail, the poster and the rest of the page survive.
+class SceneBoundary extends Component<{ children: ReactNode; onFailure: () => void }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFailure();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -48,6 +55,7 @@ export default function HomeCarousel({
   locale = 'en',
   modelUrl = '/models/carousel.glb',
   posterBase,
+  onSceneReady,
   navigate = true,
   onNavigate,
   initial = 0,
@@ -60,7 +68,9 @@ export default function HomeCarousel({
   const rig = useMemo(() => createRig(projectTheta[initial], projects.length), [initial]);
   const [current, setCurrent] = useState(initial);
   const [mode, setMode] = useState<'pending' | '3d' | 'static'>('pending');
-  const [ready, setReady] = useState(false);
+  // Freeze the poster once the canvas takes over. Turning in 3D needs no more images.
+  const [readyAt, setReadyAt] = useState<number | null>(null);
+  const ready = readyAt !== null;
   const [shadows, setShadows] = useState(true);
   const [cardOpen, setCardOpen] = useState(false);
   const [cardProject, setCardProject] = useState(0);
@@ -95,9 +105,16 @@ export default function HomeCarousel({
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    setMode(!reduced && !saveData && canUseWebGL() ? '3d' : 'static');
+    setMode(!reduced && !saveData && window.WebGL2RenderingContext ? '3d' : 'static');
     setShadows(!window.matchMedia('(max-width: 899px)').matches);
-    const stored = Number(sessionStorage.getItem(STORAGE_KEY));
+    let stored: number;
+    try {
+      const last = sessionStorage.getItem(STORAGE_KEY);
+      if (last === null) return;
+      stored = Number(last);
+    } catch {
+      return; // storage is disabled
+    }
     if (Number.isInteger(stored) && stored >= 0 && stored < projects.length && stored !== initial) {
       rig.target = rig.value = projectTheta[stored];
       currentRef.current = stored;
@@ -416,7 +433,7 @@ export default function HomeCarousel({
 
   const project = projects[cardProject];
   const href = navigate ? projectHref(project, locale) : undefined;
-  const posterSrc = posterBase ? `${posterBase}p${projects[current].num}.webp` : undefined;
+  const posterNumber = projects[readyAt ?? current].num;
 
   return (
     <div className="hc" style={style}>
@@ -458,17 +475,37 @@ export default function HomeCarousel({
           }
         }}
       >
-        {posterSrc && <img className="hc-poster" src={posterSrc} alt="" draggable={false} />}
-        {mode === '3d' && (
-          <Suspense fallback={null}>
-            <CarouselScene
-              className={`hc-canvas${ready ? ' is-ready' : ''}`}
-              rig={rig}
-              modelUrl={modelUrl}
-              shadows={shadows}
-              onReady={() => setReady(true)}
+        {posterBase && (
+          <picture>
+            <source media="(max-width: 899px)" srcSet={`${posterBase}m${posterNumber}.webp`} />
+            <img
+              className="hc-poster"
+              src={`${posterBase}p${posterNumber}.webp`}
+              alt=""
+              fetchPriority="high"
+              draggable={false}
             />
-          </Suspense>
+          </picture>
+        )}
+        {mode === '3d' && (
+          <SceneBoundary onFailure={() => {
+            setMode('static');
+            setReadyAt(null);
+            closeCard();
+          }}>
+            <Suspense fallback={null}>
+              <CarouselScene
+                className={`hc-canvas${ready ? ' is-ready' : ''}`}
+                rig={rig}
+                modelUrl={modelUrl}
+                shadows={shadows}
+                onReady={() => {
+                  setReadyAt(currentRef.current);
+                  onSceneReady?.();
+                }}
+              />
+            </Suspense>
+          </SceneBoundary>
         )}
 
         <a

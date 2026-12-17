@@ -4,6 +4,7 @@ node_modules/
 # Next.js: dev cache and the static site from `npm run build`
 .next/
 out/
+public/scene-cache/
 next-env.d.ts
 *.tsbuildinfo
 

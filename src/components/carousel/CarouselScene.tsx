@@ -7,9 +7,7 @@
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { carouselLoader, studioLoader } from './sceneAssets';
 import { projects } from '../../data/projects';
 import type { Rig, RabbitRect } from './controller';
 import { bob, camera as cameraMeta, seats, spring } from './rig';
@@ -27,7 +25,7 @@ const FOLLOW_YAW = 0.045;
 const FOLLOW_PITCH = 0.02;
 /** stiffness of the critically damped spring that carries it there (settles in about a second) */
 const FOLLOW_OMEGA = 5.5;
-/** it starts this long (ms) after the scene is shown, once the poster has faded out (0.4 s) */
+/** let the transition from poster to 3D finish before following the pointer */
 const FOLLOW_AFTER = 500;
 
 interface Follow {
@@ -110,7 +108,7 @@ function CameraRig() {
 function StudioEnvironment({ url }: { url: string }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const hdr = useLoader(HDRLoader, url);
+  const hdr = useLoader(studioLoader, url);
   useLayoutEffect(() => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(gl);
@@ -193,9 +191,7 @@ interface ModelProps {
 }
 
 function Model({ rig, url, shadows, follow, onReady }: ModelProps) {
-  const gltf = useLoader(GLTFLoader, url, (loader) => {
-    loader.setMeshoptDecoder(MeshoptDecoder);
-  });
+  const gltf = useLoader(carouselLoader, url);
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const invalidate = useThree((s) => s.invalidate);

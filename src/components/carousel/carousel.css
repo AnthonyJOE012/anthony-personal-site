@@ -112,16 +112,19 @@
 
 .hc-poster {
   object-fit: cover;
-  transition: opacity 0.4s var(--ease-out);
+  pointer-events: none;
 }
 
+/* Hold a fully opaque image behind the canvas until it covers the stage.
+   Fading both layers at once lets the white background flash through. */
 .hc-stage[data-ready] .hc-poster {
-  opacity: 0;
+  visibility: hidden;
+  transition: visibility 0s 0.2s;
 }
 
 .hc-canvas {
   opacity: 0;
-  transition: opacity 0.4s var(--ease-out);
+  transition: opacity 0.2s var(--ease-out);
 }
 
 .hc-canvas.is-ready {

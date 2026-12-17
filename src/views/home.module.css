@@ -7,6 +7,42 @@
   font-size: calc(32 * var(--u));
 }
 
+.greetingLine {
+  display: block;
+}
+
+.introTarget {
+  display: inline-block;
+}
+
+.greetingLine .introTarget {
+  display: block;
+}
+
+/*
+  First visit only: each text block rises from below a line-height clip. The 800ms
+  curve is the reference recording's page-entry curve; consecutive items wait 70ms.
+  Removing data-home-intro from <html> restores the normal static styles.
+*/
+:global([data-home-intro="play"]) .introMask {
+  overflow: hidden;
+}
+
+:global([data-home-intro="play"]) .introTarget {
+  animation: introReveal var(--intro-duration, 800ms) var(--ease-swift) both;
+  animation-delay: calc(var(--intro-index, 0) * var(--intro-stagger, 70ms));
+}
+
+@keyframes introReveal {
+  from {
+    transform: translateY(110%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
 .greeting {
   position: absolute;
   top: calc(65 * var(--u));

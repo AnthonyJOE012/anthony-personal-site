@@ -22,6 +22,8 @@ export interface Rig {
   dragging: boolean;
   /** set by the scene while the carousel is still turning towards the pointer (pointer follow) */
   swaying: boolean;
+  /** first-visit turn, driven by the scene's frame loop from its timestamp to its end */
+  introSpin: { from: number; to: number; start: number; duration: number } | null;
   /** hover lift per project rabbit, 0..1, and where each is heading */
   lift: number[];
   liftVelocity: number[];
@@ -41,6 +43,7 @@ export function createRig(theta: number, projects: number): Rig {
     omega: 7,
     dragging: false,
     swaying: false,
+    introSpin: null,
     lift: new Array(projects).fill(0),
     liftVelocity: new Array(projects).fill(0),
     liftTarget: new Array(projects).fill(0),

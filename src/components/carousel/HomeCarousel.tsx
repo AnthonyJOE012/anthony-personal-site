@@ -31,6 +31,8 @@ export interface HomeCarouselProps {
   /** Pre-rendered matching views, p01.webp … p07.webp and mobile m01.webp … m07.webp. */
   posterBase?: string;
   onSceneReady?: () => void;
+  /** first visit: after the 3D scene is ready, turn one full revolution */
+  intro?: boolean;
   /** false inside the Figma code layer: cards and rabbits do not navigate */
   navigate?: boolean;
   /** how to open a project page; the site passes Next.js navigation, the default is a full page load */
@@ -59,6 +61,7 @@ export default function HomeCarousel({
   modelUrl = '/models/carousel.glb',
   posterBase,
   onSceneReady,
+  intro = false,
   navigate = true,
   onNavigate,
   initial = 0,
@@ -86,6 +89,7 @@ export default function HomeCarousel({
   const cardIndex = useRef<number | null>(null);
   const closeTimer = useRef<number>(0);
   const holdTimer = useRef(0);
+  const introSpinStarted = useRef(false);
   const pointer = useRef({ x: 0, y: 0, inside: false, mouse: false });
   const drag = useRef<null | {
     id: number;
@@ -130,6 +134,18 @@ export default function HomeCarousel({
       setCurrent(stored);
     }
   }, [rig, initial]);
+
+  // First visit only: one full turn, timed by the same curve as the text entrance.
+  useEffect(() => {
+    if (!intro || introSpinStarted.current || mode !== '3d' || !ready) return;
+    introSpinStarted.current = true;
+    const from = rig.value;
+    const to = from + Math.PI * 2;
+    rig.target = to;
+    rig.velocity = 0;
+    rig.introSpin = { from, to, start: performance.now(), duration: 800 };
+    rig.invalidate();
+  }, [intro, mode, ready, rig]);
 
   const show = useCallback(
     (index: number) => {
@@ -213,6 +229,7 @@ export default function HomeCarousel({
 
   const hoverAt = useCallback(
     (clientX: number, clientY: number, target: EventTarget | null) => {
+      if (rig.introSpin) return;
       if (target instanceof Node && cardRef.current?.contains(target)) {
         window.clearTimeout(closeTimer.current);
         return;
@@ -261,6 +278,7 @@ export default function HomeCarousel({
   // ---- turning ----
   const goTo = useCallback(
     (index: number) => {
+      if (rig.introSpin) return;
       rig.target = shortestTo(rig.target, index);
       rig.omega = 7;
       show(index);
@@ -271,6 +289,7 @@ export default function HomeCarousel({
 
   const step = useCallback(
     (dir: 1 | -1) => {
+      if (rig.introSpin) return;
       const to = dir > 0 ? nextIndex(currentRef.current) : prevIndex(currentRef.current);
       rig.target = turnTo(rig.target, to, dir);
       rig.omega = 7;
@@ -284,6 +303,7 @@ export default function HomeCarousel({
   useEffect(() => {
     if (mode !== '3d') return;
     const onWheel = (e: WheelEvent) => {
+      if (rig.introSpin) return;
       if (e.ctrlKey) return; // pinch zoom
       const stage = stageRef.current;
       if (!stage) return;
@@ -333,6 +353,7 @@ export default function HomeCarousel({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (rig.introSpin) return;
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
       if (e.key === 'ArrowRight') step(1);
@@ -347,7 +368,7 @@ export default function HomeCarousel({
 
   // ---- pointer: drag to turn, hover or tap for cards ----
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (mode !== '3d' || e.button !== 0) return;
+    if (mode !== '3d' || e.button !== 0 || rig.introSpin) return;
     if (e.target instanceof Element && e.target.closest('.hc-card')) return;
     clearHold();
     drag.current = {
@@ -503,7 +524,12 @@ export default function HomeCarousel({
             }}
           >
             <span className="hc-dot__label" aria-hidden="true">
-              {dotTitle(p)}
+              <span
+                className="hc-dot__label-inner"
+                style={{ '--intro-index': 7 } as CSSProperties}
+              >
+                {dotTitle(p)}
+              </span>
             </span>
           </button>
         ))}
@@ -543,6 +569,7 @@ export default function HomeCarousel({
           <SceneBoundary onFailure={() => {
             setMode('static');
             setReadyAt(null);
+            rig.introSpin = null;
             closeCard();
           }}>
             <Suspense fallback={null}>

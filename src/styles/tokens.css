@@ -45,6 +45,8 @@
 
   /* motion: Figma "ease out" and the durations used in the prototype */
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  /* the page-entry curve in the reference recording (and devouringdetails.com's --ease-swift) */
+  --ease-swift: cubic-bezier(0.23, 0.88, 0.26, 0.92);
   --t-mark: 0.3s;
   --t-card: 0.22s;
   --t-dot: 0.12s;

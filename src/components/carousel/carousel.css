@@ -66,8 +66,32 @@
   pointer-events: none;
 }
 
+.hc-dot__label-inner {
+  display: block;
+}
+
 .hc-dot__label:lang(zh) {
   font-size: calc(0.8 * var(--hc-label-size));
+}
+
+/* First visit: the selected project name rises inside its own line-height clip. */
+[data-home-intro="play"] .hc-dot[aria-current="true"] .hc-dot__label {
+  overflow: hidden;
+}
+
+[data-home-intro="play"] .hc-dot[aria-current="true"] .hc-dot__label-inner {
+  animation: hcIntroReveal var(--intro-duration, 800ms) var(--ease-swift) both;
+  animation-delay: calc(var(--intro-index, 0) * var(--intro-stagger, 70ms));
+}
+
+@keyframes hcIntroReveal {
+  from {
+    transform: translateY(110%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
 .hc-dot[aria-current="true"] .hc-dot__label {

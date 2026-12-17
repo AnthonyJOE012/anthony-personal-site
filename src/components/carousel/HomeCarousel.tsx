@@ -10,7 +10,8 @@
 */
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { projectHref, projects, type Locale } from '../../data/projects';
+import { projectHref, projects, type Locale, type Project } from '../../data/projects';
+import { ui } from '../../i18n/ui';
 import { createRig } from './controller';
 import { nearestProject, nextIndex, prevIndex, projectTheta, settle, shortestTo, turnTo } from './rig';
 import './carousel.css';
@@ -434,24 +435,25 @@ export default function HomeCarousel({
   const project = projects[cardProject];
   const href = navigate ? projectHref(project, locale) : undefined;
   const posterNumber = projects[readyAt ?? current].num;
+  const dotTitle = (p: Project) => (p.slug ? p.title[locale] : ui[locale].soon);
 
   return (
     <div className="hc" style={style}>
-      <nav className="hc-dots" aria-label={locale === 'zh' ? '项目' : 'Projects'}>
+      <nav className="hc-dots" aria-label={ui[locale].projects}>
         {projects.map((p, i) => (
           <button
             key={p.num}
             type="button"
             className="hc-dot"
             aria-current={i === current ? 'true' : undefined}
-            aria-label={`${p.num} ${p.title[locale]}`}
+            aria-label={`${p.num} ${dotTitle(p)}`}
             onClick={() => {
               closeCard();
               goTo(i);
             }}
           >
             <span className="hc-dot__label" aria-hidden="true">
-              {p.num} {p.title[locale]}
+              {dotTitle(p)}
             </span>
           </button>
         ))}
@@ -540,7 +542,7 @@ export default function HomeCarousel({
       </div>
 
       <p className="visually-hidden" aria-live="polite">
-        {projects[current].num} {projects[current].title[locale]}
+        {projects[current].num} {dotTitle(projects[current])}
       </p>
     </div>
   );

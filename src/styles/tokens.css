@@ -8,6 +8,8 @@
 :root {
   /* colours: site/color/* */
   --ink: #000;
+  /* the values of the facts on a project page */
+  --ink-soft: #1a1a1a;
   --accent: #ff0000;
   --muted: #a6a6a6;
   --line: #d9d9d9;

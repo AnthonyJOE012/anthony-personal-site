@@ -8,19 +8,33 @@ export const ui = {
     mainMenu: 'Main',
     projects: 'Projects',
     back: '< back',
-    soon: 'soon',
-    comingSoon: 'Content coming soon.',
-    media: 'image or video',
+    // grey sidebar entries that have no page yet, and the words on an empty image block
+    soon: 'coming soon',
+    media: 'coming soon',
+    // headings of the facts at the top of a project page (Figma work / 01)
+    facts: {
+      type: 'Project Type:',
+      role: 'Role:',
+      duration: 'Project Duration:',
+      tools: 'Built with:',
+      scope: 'Scope of Work:',
+    },
   },
   zh: {
-    greeting: '你好，\n我是 anthony！',
-    nav: { about: '关于', work: '作品', craft: '小实验', contact: '联系' },
+    greeting: '你好，\n我是 邹中平！',
+    nav: { about: '关于我', work: '作品', craft: '小实验', contact: '联系我' },
     mainMenu: '主菜单',
     projects: '项目',
     back: '< 返回',
-    soon: '即将上线',
-    comingSoon: '内容即将上线。',
+    soon: '即将到来',
     media: '图片或视频',
+    facts: {
+      type: '项目类型：',
+      role: '角色：',
+      duration: '项目周期：',
+      tools: '使用工具：',
+      scope: '工作范围：',
+    },
   },
 } satisfies Record<Locale, unknown>;
 

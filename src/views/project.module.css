@@ -1,0 +1,122 @@
+/*
+  Project page header (Figma work / 01 and zh / work / 01), in pixels of the 1920 frame:
+  name from x 363, y 61; facts in columns from x 994, 1284 and 1574, first row at y 67,
+  second at y 183; number at the top right with its right edge at x 1848.
+  The page content starts at x 88, y 65, so the numbers below are offsets from there.
+*/
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding-left: calc(275 * var(--u));
+  /* the header runs 16 px past the page margin, to x 1848 */
+  margin-right: calc(-16 * var(--u));
+}
+
+.title {
+  flex: none;
+  width: calc(631.08 * var(--u));
+  margin-top: calc(-4 * var(--u));
+  font-size: calc(65.92 * var(--u));
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: pre-line;
+}
+
+.number {
+  position: absolute;
+  top: calc(-2.3 * var(--u));
+  right: 0;
+  font-size: calc(40.82 * var(--u));
+}
+
+/*
+  Two rows, filled column by column: type over role, duration over tools, and scope
+  (the long list) down the whole third column. A row is as tall as a label and two lines
+  of value, so the second row starts at y 183 whatever the values say; it grows when a
+  value needs more lines.
+*/
+.facts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, calc(290.02 * var(--u))) minmax(0, 1fr);
+  grid-template-rows: minmax(calc(89.33 * var(--u)), auto) auto;
+  grid-auto-flow: column;
+  row-gap: calc(27.19 * var(--u));
+  margin: calc(1.95 * var(--u)) 0 0;
+}
+
+.scope {
+  grid-row: span 2;
+}
+
+.facts dt {
+  font-size: max(13px, calc(22.11 * var(--u)));
+  font-weight: 700;
+  line-height: 1.2311;
+}
+
+.facts dd {
+  max-width: calc(255.15 * var(--u));
+  margin: calc(1.7 * var(--u)) 0 0;
+  color: var(--ink-soft);
+  font-size: max(12px, calc(20.41 * var(--u)));
+  line-height: 1.48;
+  white-space: pre-line;
+}
+
+/*
+  Chinese (Figma zh / work / 01): labels and values at 0.8 of the Latin size, labels at
+  y 69 and 188, values 11 px under their label.
+*/
+@media (min-width: 900px) {
+  .facts:lang(zh) {
+    grid-template-rows: minmax(calc(81.11 * var(--u)), auto) auto;
+    row-gap: calc(37.89 * var(--u));
+    margin-top: calc(4 * var(--u));
+  }
+
+  .facts:lang(zh) dt {
+    font-size: max(12px, calc(17.69 * var(--u)));
+  }
+
+  .facts:lang(zh) dd {
+    margin-top: calc(11 * var(--u));
+    font-size: max(12px, calc(16.33 * var(--u)));
+  }
+}
+
+/* phones (no Figma frame yet): the name, the number beside it, the facts in two columns under them */
+@media (max-width: 899px) {
+  .header {
+    display: block;
+    padding-left: 0;
+    margin-right: 0;
+  }
+
+  .title {
+    width: auto;
+    margin-top: 0;
+    padding-right: calc(48 * var(--m));
+  }
+
+  .number {
+    top: 0;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    gap: calc(24 * var(--m)) calc(16 * var(--m));
+    margin-top: calc(40 * var(--m));
+  }
+
+  .scope {
+    grid-row: auto;
+  }
+
+  .facts dd {
+    max-width: none;
+  }
+}

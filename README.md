@@ -12,6 +12,8 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 - [Motion](https://motion.dev) 15（原 Framer Motion）：页面里的动效，`import { motion } from 'motion/react'`
 - cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已经用在页面里
 - 全站交互：黑点光标；鼠标靠近时按钮跟随；悬停、按下或键盘聚焦一个按钮时，同一页其它可交互控件变灰；work / craft 侧栏锚点平滑滚动
+- about：桌面端鼠标移动时照片最多向左右 5px、上下 3px 轻移；拖动照片时正文实时绕排；自我介绍按句拆分，悬停一句时其余句子用 `--muted`
+- 首页手机端：长按约 180ms，显示离镜头最近的 4 只兔子的项目卡；抬起收起，普通轻点仍打开单张卡片用于进入项目
 - 原生 CSS 变量 + CSS Modules：`src/styles/tokens.css` 对应 Figma 的 site 变量和文字样式，每个页面一个 `.module.css`
 
 ## 常用命令

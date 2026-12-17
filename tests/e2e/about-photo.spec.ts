@@ -73,6 +73,11 @@ for (const [language, path] of [
     const errors = trackErrors(page);
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     await page.locator('[data-sentence="0"]').first().waitFor();
+    expect(
+      await page.evaluate(() =>
+        [...new Set([...document.querySelectorAll('[data-sentence]')].map((element) => element.getAttribute('data-sentence')))].sort(),
+      ),
+    ).toEqual(['0', '1', '2', '3']);
     const base = await readPhoto(page);
     const baseLayout = await textLayout(page);
 
@@ -92,6 +97,28 @@ for (const [language, path] of [
         '0': ['rgb(0, 0, 0)'],
         '1': ['rgb(166, 166, 166)'],
         '2': ['rgb(166, 166, 166)'],
+        '3': ['rgb(166, 166, 166)'],
+      });
+    await page.mouse.move(8, 8);
+
+    // The motion/prototyping clause and the code clause are two independent hover groups.
+    await page.locator('[data-sentence="2"]').first().hover();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const colors: Record<string, Set<string>> = {};
+          for (const element of document.querySelectorAll('[data-sentence]')) {
+            const index = element.getAttribute('data-sentence')!;
+            (colors[index] ??= new Set()).add(getComputedStyle(element).color);
+          }
+          return Object.fromEntries(Object.entries(colors).map(([index, values]) => [index, [...values]]));
+        }),
+      )
+      .toMatchObject({
+        '0': ['rgb(166, 166, 166)'],
+        '1': ['rgb(166, 166, 166)'],
+        '2': ['rgb(0, 0, 0)'],
+        '3': ['rgb(166, 166, 166)'],
       });
     await page.mouse.move(8, 8);
 

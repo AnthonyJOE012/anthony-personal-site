@@ -23,7 +23,7 @@ test('the opening starts text and turntable together, turns once, and replays on
       /introReveal/i.test((animation as CssAnimation).animationName || ''),
     );
     const targets = [
-      ...document.querySelectorAll('[class*="_introTarget"], .hc-beacon__label-inner'),
+      ...document.querySelectorAll('[class*="_introTarget"], .hc-beacon__inner'),
     ];
     return {
       animationCount: animations.length,
@@ -31,6 +31,7 @@ test('the opening starts text and turntable together, turns once, and replays on
       durations: targets.map((element) => getComputedStyle(element).animationDuration),
       delays: targets.map((element) => getComputedStyle(element).animationDelay),
       easings: targets.map((element) => getComputedStyle(element).animationTimingFunction),
+      beaconOpacity: Number(getComputedStyle(document.querySelector('.hc-beacon')!).opacity),
       spin: rig?.introSpin ? { ...rig.introSpin } : null,
     };
   });
@@ -39,6 +40,7 @@ test('the opening starts text and turntable together, turns once, and replays on
   expect(snapshot.durations).toEqual(Array(8).fill('1.4s'));
   expect(snapshot.delays).toEqual(Array(8).fill('0s'));
   expect(new Set(snapshot.easings).size).toBe(1);
+  expect(snapshot.beaconOpacity).toBeGreaterThan(0.9);
   expect(snapshot.spin).not.toBeNull();
   expect(snapshot.spin!.duration).toBe(1400);
   expect(snapshot.spin!.from).toBeCloseTo(Math.PI / 2, 5);

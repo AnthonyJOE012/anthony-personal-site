@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { Rig } from './controller';
-import { BEACON_FUSE_RADIUS, beaconField, beaconPull, insideBeacon } from './beacon';
+import { BEACON_FUSE_RADIUS, beaconCardGap, beaconCardPull, beaconField, insideBeacon } from './beacon';
 import type { CarouselCards } from './useCarouselCards';
 import type { CarouselMode } from './useCarouselTurns';
 
@@ -12,12 +12,12 @@ export type BeaconPointer = {
 };
 
 /**
- * Desktop: the current rabbit's red dot is pulled towards a nearby pointer, fuses with it
- * inside BEACON_FUSE_RADIUS and unfolds into the project card, which then follows the
+ * Desktop: the current rabbit's small project card is pulled towards a nearby pointer, fuses
+ * with it when the pointer reaches the card, and unfolds into the big project card, which follows the
  * pointer while it remains inside the rabbit's invisible judgement circle. Leaving the
- * circle folds the card back into its dot and lets the black cursor dot return.
+ * circle folds the card back into the small card and lets the black cursor dot return.
  *
- * Touch has no hover state: the dot is a button and its click opens the anchored card.
+ * Touch has no hover state: the small card is a button and its click opens the anchored card.
  */
 export function useCarouselBeacon({
   rig,
@@ -57,7 +57,7 @@ export function useCarouselBeacon({
     [cardRef, stageRef],
   );
 
-  /** Draw the resting or magnetically pulled dot at the current rabbit's field centre. */
+  /** Draw the resting or magnetically pulled small card at the current rabbit's field centre. */
   const drawBeacon = useCallback(() => {
     const beacon = beaconRef.current;
     const stage = stageRef.current;
@@ -69,7 +69,9 @@ export function useCarouselBeacon({
     const x = pointer.current.x - box.left;
     const y = pointer.current.y - box.top;
     const canPull = pointer.current.inside && pointer.current.mouse && !rig.dragging && !rig.introSpin;
-    const placed = canPull ? beaconPull(field, x, y) : field;
+    const halfWidth = beacon.offsetWidth / 2;
+    const halfHeight = beacon.offsetHeight / 2;
+    const placed = canPull ? beaconCardPull(field, halfWidth, halfHeight, x, y) : field;
     beacon.style.transform = `translate3d(${placed.x}px, ${placed.y}px, 0) translate(-50%, -50%)`;
     beacon.dataset.ready = '';
   }, [currentRef, mode, pointer, rig, stageRef]);
@@ -93,7 +95,7 @@ export function useCarouselBeacon({
   }, [currentRef, followCardAt, openCard, pointer, rig]);
 
   /**
-   * Called from pointermove and from the rig's update frame. It either positions the dot,
+   * Called from pointermove and from the rig's update frame. It either positions the small card,
    * checks for a fusion, or moves / closes the pointer-following card.
    */
   const sync = useCallback(() => {
@@ -119,13 +121,17 @@ export function useCarouselBeacon({
     // An anchored card (touch tap, long press) has its own positioning path.
     if (cardOpen) return;
 
+    const beacon = beaconRef.current;
+    const gap = beacon
+      ? beaconCardGap(field, beacon.offsetWidth / 2, beacon.offsetHeight / 2, x, y)
+      : Infinity;
     const canFuse =
       pointer.current.inside &&
       pointer.current.mouse &&
       !rig.introSpin &&
       !rig.dragging &&
       !isBusy() &&
-      Math.hypot(x - field.x, y - field.y) <= BEACON_FUSE_RADIUS;
+      gap <= BEACON_FUSE_RADIUS;
 
     if (canFuse) {
       startFollowing();
@@ -134,7 +140,7 @@ export function useCarouselBeacon({
     drawBeacon();
   }, [cardOpen, currentRef, drawBeacon, endFollowing, followCardAt, isBusy, mode, pointer, rig, stageRef, startFollowing]);
 
-  // A card closed by a turn, Escape, a tap outside… also gives the dot and cursor back.
+  // A card closed by a turn, Escape, a tap outside… also gives the small card and cursor back.
   useEffect(() => {
     if (cardOpen) return;
     if (followingRef.current) {

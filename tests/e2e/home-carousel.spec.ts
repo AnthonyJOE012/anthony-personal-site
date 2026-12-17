@@ -78,7 +78,7 @@ test('wheel down turns to the next project clockwise', async ({ page }) => {
   expect((await rigState(page))!.target - start).toBeCloseTo(-Math.PI / 6, 3);
 });
 
-test('the top progress dots are black, the beacon stays red, and the current title sits below it', async ({ page }) => {
+test('the current project is a PDF-style mini card while the top progress dots stay black', async ({ page }) => {
   await page.goto('/?hc-debug', { waitUntil: 'domcontentloaded' });
   await waitForIntroStart(page);
   await waitForIntroEnd(page);
@@ -89,18 +89,20 @@ test('the top progress dots are black, the beacon stays red, and the current tit
     ),
   );
   expect(colors).toEqual(Array(7).fill('rgb(0, 0, 0)'));
-  expect(
-    await page.locator('.hc-beacon').evaluate((beacon) => getComputedStyle(beacon).backgroundColor),
-  ).toBe('rgb(255, 0, 0)');
   await expect(page.locator('.hc-dot[aria-current="true"] .hc-dot__label')).toHaveCount(0);
-  await expect(page.locator('.hc-beacon__label-inner')).toHaveText('Meeting Follow-up Agent');
-  const beaconBox = await page.locator('.hc-beacon').boundingBox();
-  const labelBox = await page.locator('.hc-beacon__label').boundingBox();
-  if (!beaconBox || !labelBox) throw new Error('Beacon label is not visible');
-  expect(labelBox.y).toBeGreaterThanOrEqual(beaconBox.y + beaconBox.height);
-  expect(Math.abs(labelBox.x + labelBox.width / 2 - (beaconBox.x + beaconBox.width / 2))).toBeLessThan(2);
+  const beacon = page.locator('.hc-beacon');
+  const box = await beacon.boundingBox();
+  if (!box) throw new Error('Project mini card is not visible');
+  expect(box.width).toBeCloseTo(197, 0);
+  expect(box.height).toBeCloseTo(93, 0);
+  expect(await page.locator('.hc-beacon__title').textContent()).toBe('Meeting\nFollow-up\nAgent');
+  expect(await page.locator('.hc-beacon__num').textContent()).toBe('01');
+  expect(await beacon.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe(
+    'rgba(255, 255, 255, 0.99)',
+  );
 
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => currentProject(page)).toBe(2);
-  await expect(page.locator('.hc-beacon__label-inner')).toHaveText('AI Shopping Agent');
+  await expect.poll(() => page.locator('.hc-beacon__title').textContent()).toBe('AI\nShopping\nAgent');
+  expect(await page.locator('.hc-beacon__num').textContent()).toBe('02');
 });

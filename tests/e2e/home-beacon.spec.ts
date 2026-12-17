@@ -48,7 +48,7 @@ async function cursorScale(page: Page) {
   });
 }
 
-test('the red dot magnetises, fuses into a pointer-following card, and folds back outside the invisible circle', async ({ page }) => {
+test('the small project card magnetises, fuses into a pointer-following card, and folds back outside the invisible circle', async ({ page }) => {
   const errors = trackErrors(page);
   await loadCarousel(page);
   await page.mouse.move(0, 0);
@@ -61,9 +61,12 @@ test('the red dot magnetises, fuses into a pointer-following card, and folds bac
   const resting = await beaconCenter(page);
   expect(resting).not.toBeNull();
   expect(Math.hypot(resting!.x - field.clientX, resting!.y - field.clientY)).toBeLessThan(2);
+  const beaconBox = await beacon.boundingBox();
+  if (!beaconBox) throw new Error('Small project card is not visible');
+  const halfWidth = beaconBox.width / 2;
 
-  // Over the rabbit but not close to the dot: the old hover-to-card flow is gone.
-  await page.mouse.move(field.clientX - 50, field.clientY);
+  // Near the card's left edge (70px away): magnetised, but not fused yet.
+  await page.mouse.move(field.clientX - halfWidth - 70, field.clientY);
   await page.waitForTimeout(120);
   await expect(card).not.toHaveClass(/is-open/);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'idle');
@@ -71,8 +74,8 @@ test('the red dot magnetises, fuses into a pointer-following card, and folds bac
   expect(pulled!.x).toBeLessThan(field.clientX - 1);
   expect(pulled!.x).toBeGreaterThan(field.clientX - 26);
 
-  // The pointer enters the fusion radius: dot + cursor merge, the card blooms at the pointer.
-  const fusePoint = { x: field.clientX - 20, y: field.clientY };
+  // The pointer reaches the card's edge: small card + cursor merge into the big card.
+  const fusePoint = { x: field.clientX - halfWidth - 20, y: field.clientY };
   await page.mouse.move(fusePoint.x, fusePoint.y);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
   await expect(card).toHaveClass(/is-open/);
@@ -93,7 +96,7 @@ test('the red dot magnetises, fuses into a pointer-following card, and folds bac
     return center ? Math.hypot(center.x - insidePoint.x, center.y - insidePoint.y) : 999;
   }).toBeLessThan(4);
 
-  // Cross the invisible circle: the card folds back into the dot and the black cursor returns.
+  // Cross the invisible circle: the card folds back into the small project card and the cursor returns.
   const fresh = await getField(page);
   await page.mouse.move(fresh.clientX + fresh.radius + 30, fresh.clientY);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'idle');
@@ -124,7 +127,7 @@ test('clicking the pointer-following card opens its project page', async ({ page
 test.describe('on a touch screen', () => {
   test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 
-  test('the current project shows a dot, and tapping it opens the anchored card', async ({ page }) => {
+  test('the current project shows the small card, and tapping it opens the anchored card', async ({ page }) => {
     const errors = trackErrors(page);
     await loadCarousel(page);
     expect(await currentProject(page)).toBe(1);

@@ -2,8 +2,8 @@
   Home carousel. Positions come from the Figma index frames:
   desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
   mobile 402 x 874 — dots row at (75, 290), carousel 366 x 240.8 at (18, 418).
-  The dots sit between the language toggle and the carousel. In 3D the current title travels
-  under the rabbit's red dot; the static fallback keeps it under the selected top dot.
+  The dots sit between the language toggle and the carousel. In 3D the current project is a small
+  floating card on the rabbit; the static fallback keeps its title under the selected top dot.
   The parent decides the frame: .hc fills the nearest positioned ancestor.
 */
 .hc {
@@ -175,19 +175,27 @@
   opacity: 1;
 }
 
-/* The current project's floating red dot. JS owns its transform; data-ready arrives with 3D. */
+/*
+  The current project's small floating card, from the Figma "Group 31" PDF:
+  197 × 93 at a 20px title size, three-line title on the left, 32px number at the top right.
+  JS owns its transform; data-ready arrives with 3D.
+*/
 .hc-beacon {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  width: calc(26 * var(--hc-dot));
-  height: calc(26 * var(--hc-dot));
+  width: calc(9.85 * var(--hc-label-size));
+  height: calc(4.65 * var(--hc-label-size));
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.99);
+  color: var(--ink);
+  font-size: var(--hc-label-size);
+  text-align: left;
   appearance: none;
   opacity: 0;
   pointer-events: none;
@@ -203,46 +211,49 @@
   pointer-events: auto;
 }
 
-/* In 3D the current project name sits under its rabbit's red dot and moves with it. */
-.hc-beacon__label {
+/* The mask for the intro: the title/number rise together inside the card. */
+.hc-beacon__inner {
   position: absolute;
-  top: calc(100% + 13 * var(--hc-dot));
-  left: 50%;
-  color: var(--ink);
-  font-size: var(--hc-label-size);
-  line-height: 1.15;
-  white-space: nowrap;
-  transform: translateX(-50%);
+  inset: 0;
+  display: block;
   pointer-events: none;
 }
 
-.hc-beacon__label-inner {
-  display: block;
+.hc-beacon__title {
+  position: absolute;
+  top: calc(0.355 * var(--hc-label-size));
+  left: calc(0.55 * var(--hc-label-size));
+  font-size: 1em;
+  line-height: 1.15;
+  white-space: pre-line;
 }
 
-.hc-beacon__label:lang(zh) {
-  font-size: calc(0.8 * var(--hc-label-size));
+.hc-beacon__title:lang(zh) {
+  font-size: 0.8em;
 }
 
-[data-home-intro] .hc-beacon__label {
-  overflow: hidden;
+.hc-beacon__num {
+  position: absolute;
+  top: calc(0.45 * var(--hc-label-size));
+  right: calc(0.725 * var(--hc-label-size));
+  font-size: 1.6em;
+  line-height: 1;
 }
 
-[data-home-intro] .hc-beacon__label-inner {
+[data-home-intro] .hc-beacon__inner {
   animation: hcIntroReveal var(--intro-duration) var(--ease-swift) both;
 }
 
-[data-home-intro="armed"] .hc-beacon__label-inner {
+[data-home-intro="armed"] .hc-beacon__inner {
   animation-play-state: paused;
 }
 
-main[data-home-intro] .hc-beacon,
 .hc-stage.is-dragging .hc-beacon {
   opacity: 0;
   pointer-events: none;
 }
 
-/* The red dot and the black cursor dot have fused; the card is now the cursor. */
+/* The small card and the black cursor dot have fused; the big card is now the cursor. */
 html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   scale: 0;
 }
@@ -373,11 +384,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
     transition: none;
   }
 
-  [data-home-intro] .hc-beacon__label {
-    overflow: visible;
-  }
-
-  [data-home-intro] .hc-beacon__label-inner {
+  [data-home-intro] .hc-beacon__inner {
     animation: none;
   }
 }

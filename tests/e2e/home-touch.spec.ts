@@ -18,7 +18,7 @@ async function loadCarousel(page: Page) {
 async function swipe(client: CDPSession, page: Page, dx: number) {
   const box = await page.locator('.hc-stage').boundingBox();
   if (!box) throw new Error('Carousel stage is not visible');
-  // Start with room for the swipe in the chosen direction, well away from the red dot.
+  // Start with room for the swipe in the chosen direction, well away from the small card.
   const x = box.x + box.width * (dx < 0 ? 0.85 : 0.15);
   const y = box.y + box.height * 0.98;
   await client.send('Input.dispatchTouchEvent', {

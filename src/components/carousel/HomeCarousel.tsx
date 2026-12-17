@@ -240,8 +240,9 @@ export default function HomeCarousel({
             onClick={onBeaconClick}
             {...{ [POINTER_MAGNET_PAUSED_ATTR]: '' }}
           >
-            <span className="hc-beacon__label" aria-hidden="true">
-              <span className="hc-beacon__label-inner">{currentTitle}</span>
+            <span className="hc-beacon__inner" aria-hidden="true">
+              <span className="hc-beacon__title">{projects[current].cardTitle[locale]}</span>
+              <span className="hc-beacon__num">{projects[current].num}</span>
             </span>
           </button>
         )}

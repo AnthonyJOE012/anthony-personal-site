@@ -24,6 +24,7 @@ const WHEEL = 0.0026;
 const WHEEL_IDLE = 160; // ms without wheel events before settling
 const STORAGE_KEY = 'carousel:project';
 const HOLD_DELAY = 180; // ms a finger has to stay still before the front-half cards appear
+const INTRO_SPIN_MS = 1400; // fast start and a longer, slower settle
 
 export interface HomeCarouselProps {
   locale?: Locale;
@@ -31,8 +32,10 @@ export interface HomeCarouselProps {
   /** Pre-rendered matching views, p01.webp … p07.webp and mobile m01.webp … m07.webp. */
   posterBase?: string;
   onSceneReady?: () => void;
-  /** first visit: after the 3D scene is ready, turn one full revolution */
+  /** each home arrival: after the 3D scene is ready, turn one full revolution */
   intro?: boolean;
+  /** called from the same effect that starts the turn, so the text entrance shares its clock */
+  onIntroStart?: () => void;
   /** false inside the Figma code layer: cards and rabbits do not navigate */
   navigate?: boolean;
   /** how to open a project page; the site passes Next.js navigation, the default is a full page load */
@@ -62,6 +65,7 @@ export default function HomeCarousel({
   posterBase,
   onSceneReady,
   intro = false,
+  onIntroStart,
   navigate = true,
   onNavigate,
   initial = 0,
@@ -135,17 +139,24 @@ export default function HomeCarousel({
     }
   }, [rig, initial]);
 
-  // First visit only: one full turn, timed by the same curve as the text entrance.
+  // Every home arrival: one full turn, on the same clock as the text entrance.
   useEffect(() => {
-    if (!intro || introSpinStarted.current || mode !== '3d' || !ready) return;
+    if (!intro || introSpinStarted.current) return;
+    if (mode === 'static') {
+      introSpinStarted.current = true;
+      onIntroStart?.();
+      return;
+    }
+    if (mode !== '3d' || !ready) return;
     introSpinStarted.current = true;
     const from = rig.value;
     const to = from + Math.PI * 2;
     rig.target = to;
     rig.velocity = 0;
-    rig.introSpin = { from, to, start: performance.now(), duration: 800 };
+    rig.introSpin = { from, to, start: performance.now(), duration: INTRO_SPIN_MS };
     rig.invalidate();
-  }, [intro, mode, ready, rig]);
+    onIntroStart?.();
+  }, [intro, mode, ready, rig, onIntroStart]);
 
   const show = useCallback(
     (index: number) => {
@@ -524,12 +535,7 @@ export default function HomeCarousel({
             }}
           >
             <span className="hc-dot__label" aria-hidden="true">
-              <span
-                className="hc-dot__label-inner"
-                style={{ '--intro-index': 7 } as CSSProperties}
-              >
-                {dotTitle(p)}
-              </span>
+              <span className="hc-dot__label-inner">{dotTitle(p)}</span>
             </span>
           </button>
         ))}

@@ -20,17 +20,21 @@
 }
 
 /*
-  First visit only: each text block rises from below a line-height clip. The 800ms
-  curve is the reference recording's page-entry curve; consecutive items wait 70ms.
-  Removing data-home-intro from <html> restores the normal static styles.
+  Every home arrival: each text block is ready below a line-height clip. It stays
+  paused ("armed") until the carousel's 3D frame is ready, then rises for the same
+  1400ms with the same curve as the turntable. Removing data-home-intro restores
+  the normal static styles.
 */
-:global([data-home-intro="play"]) .introMask {
+:global([data-home-intro]) .introMask {
   overflow: hidden;
 }
 
-:global([data-home-intro="play"]) .introTarget {
-  animation: introReveal var(--intro-duration, 800ms) var(--ease-swift) both;
-  animation-delay: calc(var(--intro-index, 0) * var(--intro-stagger, 70ms));
+:global([data-home-intro]) .introTarget {
+  animation: introReveal var(--intro-duration, 1400ms) var(--ease-swift) both;
+}
+
+:global([data-home-intro="armed"]) .introTarget {
+  animation-play-state: paused;
 }
 
 @keyframes introReveal {
@@ -40,6 +44,16 @@
 
   to {
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-home-intro]) .introMask {
+    overflow: visible;
+  }
+
+  :global([data-home-intro]) .introTarget {
+    animation: none;
   }
 }
 

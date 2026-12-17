@@ -73,7 +73,7 @@
 .hc-dot[aria-current="true"] .hc-dot__label {
   display: block;
   top: calc(44 * var(--hc-dot));
-  color: var(--accent);
+  color: var(--ink);
 }
 
 /* Keep desktop previews above the row so they never cover the selected title. */

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   BEACON_CIRCLE_SCALE,
+  BEACON_CARD_DOWN,
+  BEACON_CARD_LEFT,
   BEACON_CARD_OVERLAP,
   BEACON_CARD_RIGHT,
   BEACON_CARD_SHIFT_RATIO,
@@ -19,20 +21,26 @@ const halfWidth = 98.5;
 const halfHeight = 46.5;
 
 describe('beaconCardCenter', () => {
-  it('moves the card down-left at 45°, then right 99px and up 80px on desktop', () => {
+  it('moves the card down-left at 45°, right 99px, up 80px, then left 60px and down 20px', () => {
     const center = beaconCardCenter(rect, halfWidth, halfHeight);
     const overlapX = rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP);
     const overlapY = rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP);
     expect(center.x).toBeCloseTo(
-      overlapX - halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO + BEACON_CARD_RIGHT,
+      overlapX -
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO +
+        BEACON_CARD_RIGHT -
+        BEACON_CARD_LEFT,
     );
     expect(center.y).toBeCloseTo(
-      overlapY + halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_UP,
+      overlapY +
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO -
+        BEACON_CARD_UP +
+        BEACON_CARD_DOWN,
     );
     expect(Math.hypot(center.x - overlapX, center.y - overlapY)).toBeCloseTo(
       Math.hypot(
-        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_RIGHT,
-        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_UP,
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_RIGHT + BEACON_CARD_LEFT,
+        halfWidth * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO - BEACON_CARD_UP + BEACON_CARD_DOWN,
       ),
     );
   });
@@ -44,8 +52,8 @@ describe('beaconCardCenter', () => {
       rect.right + halfWidth * scale * (1 - BEACON_CARD_OVERLAP) - halfWidth * scale * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO;
     const beforeCorrectionY =
       rect.top - halfHeight * scale * (1 - BEACON_CARD_OVERLAP) + halfWidth * scale * Math.SQRT2 * BEACON_CARD_SHIFT_RATIO;
-    expect(center.x - beforeCorrectionX).toBeCloseTo(BEACON_CARD_RIGHT * scale);
-    expect(center.y - beforeCorrectionY).toBeCloseTo(-BEACON_CARD_UP * scale);
+    expect(center.x - beforeCorrectionX).toBeCloseTo((BEACON_CARD_RIGHT - BEACON_CARD_LEFT) * scale);
+    expect(center.y - beforeCorrectionY).toBeCloseTo(-(BEACON_CARD_UP - BEACON_CARD_DOWN) * scale);
   });
 });
 

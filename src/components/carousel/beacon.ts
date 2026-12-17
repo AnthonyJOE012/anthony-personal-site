@@ -13,6 +13,8 @@ export const BEACON_CARD_SHIFT_RATIO = 0.45;
 export const BEACON_CARD_DESKTOP_WIDTH = 197;
 export const BEACON_CARD_RIGHT = 99;
 export const BEACON_CARD_UP = 80;
+export const BEACON_CARD_LEFT = 60;
+export const BEACON_CARD_DOWN = 20;
 /** The invisible judgement circle encloses the rabbit's projected bounding box with 15% room. */
 export const BEACON_CIRCLE_SCALE = 1.15;
 
@@ -52,8 +54,8 @@ export function beaconCardCenter(
   const diagonal = (halfWidth * 2 * BEACON_CARD_SHIFT_RATIO) / Math.SQRT2;
   const desktopScale = (halfWidth * 2) / BEACON_CARD_DESKTOP_WIDTH;
   return {
-    x: overlapCenterX - diagonal + BEACON_CARD_RIGHT * desktopScale,
-    y: overlapCenterY + diagonal - BEACON_CARD_UP * desktopScale,
+    x: overlapCenterX - diagonal + (BEACON_CARD_RIGHT - BEACON_CARD_LEFT) * desktopScale,
+    y: overlapCenterY + diagonal - (BEACON_CARD_UP - BEACON_CARD_DOWN) * desktopScale,
   };
 }
 

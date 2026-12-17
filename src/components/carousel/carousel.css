@@ -12,10 +12,9 @@
   --hc-shadow:
     0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
     0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
-  /* Faster by 2x: base duration ×0.5; detail duration ×0.5×0.4, starting at 80%. */
-  --hc-morph-duration: calc(var(--intro-duration, 1400ms) * 0.5);
-  --hc-morph-detail-duration: calc(var(--hc-morph-duration) * 0.4);
-  --hc-morph-detail-delay: calc(var(--hc-morph-duration) * 0.8);
+  /* All layers start together. The detail layer keeps its 280ms; the base card takes 0.4× that. */
+  --hc-morph-detail-duration: calc(var(--intro-duration, 1400ms) * 0.5 * 0.4);
+  --hc-morph-duration: calc(var(--hc-morph-detail-duration) * 0.4);
   --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
   position: absolute;
   inset: 0;
@@ -359,7 +358,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 
 .hc-card.is-open[data-morph] .hc-card__thumb {
   animation: hcCardThumbReveal var(--hc-morph-detail-duration) var(--hc-morph-ease)
-    var(--hc-morph-detail-delay) backwards;
+    backwards;
 }
 
 @keyframes hcCardThumbReveal {
@@ -390,7 +389,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 
 .hc-card.is-open[data-morph] .hc-card__title {
   animation: hcCardTitleMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
-    var(--hc-morph-detail-delay) backwards;
+    backwards;
 }
 
 @keyframes hcCardTitleMorph {
@@ -422,7 +421,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 
 .hc-card.is-open[data-morph] .hc-card__num {
   animation: hcCardNumMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
-    var(--hc-morph-detail-delay) backwards;
+    backwards;
 }
 
 @keyframes hcCardNumMorph {

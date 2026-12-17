@@ -153,18 +153,15 @@ test('the small project card magnetises, fuses into a pointer-following card, an
     'hcCardTitleMorph',
     'hcCardNumMorph',
   ]);
-  const baseDuration = (INTRO_DURATION_MS * 0.5) / 1000;
-  const detailDuration = baseDuration * 0.4;
-  const detailDelay = baseDuration * 0.8;
-  expect(animationStates[0]).toMatchObject({
-    timing: EASE_SWIFT_CSS,
-    duration: `${baseDuration}s`,
-    delay: '0s',
-  });
+  const detailDuration = (INTRO_DURATION_MS * 0.5 * 0.4) / 1000;
+  const baseDuration = detailDuration * 0.4;
+  expect(animationStates[0].timing).toBe(EASE_SWIFT_CSS);
+  expect(Number.parseFloat(animationStates[0].duration)).toBeCloseTo(baseDuration);
+  expect(animationStates[0].delay).toBe('0s');
   for (const state of animationStates.slice(1)) {
     expect(state.timing).toBe(EASE_SWIFT_CSS);
     expect(Number.parseFloat(state.duration)).toBeCloseTo(detailDuration);
-    expect(Number.parseFloat(state.delay)).toBeCloseTo(detailDelay);
+    expect(Number.parseFloat(state.delay)).toBeCloseTo(0);
   }
 
   // Freeze at t=0: the animated panel is exactly the small card, then it grows from there.

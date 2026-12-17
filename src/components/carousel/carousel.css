@@ -10,8 +10,8 @@
   --hc-dot: var(--u);
   --hc-label-size: max(15px, calc(20 * var(--u)));
   --hc-shadow:
-    0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.12),
-    0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.08);
+    0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -304,13 +304,20 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   cursor: pointer;
 }
 
-/* The floating card unfolds from the fusion point, which is its centre. */
+/* The floating card grows from the small card's bottom-left corner towards the upper right. */
 .hc-card[data-floating] .hc-card__panel {
-  transform-origin: center;
+  transform-origin: left bottom;
 }
 
 .hc-card.is-open[data-floating] .hc-card__panel {
   animation: hcCardBloom var(--t-card) var(--ease-out) both;
+}
+
+/* The pointer can stay slightly left of the card after fusion; keep the card clickable there. */
+.hc-card.is-open[data-floating] .hc-card__panel::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
 }
 
 @keyframes hcCardBloom {

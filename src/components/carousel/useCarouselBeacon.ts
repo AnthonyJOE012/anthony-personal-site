@@ -20,10 +20,11 @@ export type BeaconPointer = {
 
 /**
  * Desktop: the current rabbit's small project card is pulled towards a nearby pointer, fuses
- * with it when the pointer reaches the card, and unfolds into the big project card, which follows the
- * pointer while it remains inside the rabbit's invisible judgement area (its circle plus the
- * resting card's top-right corner). Leaving folds the card back into the small card and lets the
- * black cursor dot return.
+ * with it when the pointer reaches the card, and grows from its bottom-left corner towards the
+ * upper right into the big project card. The big card follows the pointer (keeping the grab
+ * offset) while the pointer remains inside the rabbit's invisible judgement area (its circle
+ * plus the resting card's top-right corner). Leaving folds the card back into the small card
+ * and lets the black cursor dot return.
  *
  * Touch has no hover state: the small card is a button and its click opens the anchored card.
  */
@@ -48,6 +49,8 @@ export function useCarouselBeacon({
   const { cardRef, cardOpen, openCard, closeCard } = cards;
   const beaconRef = useRef<HTMLButtonElement>(null);
   const beaconSize = useRef({ halfWidth: 0, halfHeight: 0 });
+  /** Client-pixel offset from the pointer to the expanded card's bottom-left corner. */
+  const grabOffset = useRef({ x: 0, y: 0 });
   const [following, setFollowing] = useState(false);
   const followingRef = useRef(false);
   const isFollowing = useCallback(() => followingRef.current, []);
@@ -61,7 +64,7 @@ export function useCarouselBeacon({
       const panel = card.firstElementChild instanceof HTMLElement ? card.firstElementChild : null;
       const width = panel?.offsetWidth ?? 0;
       const height = panel?.offsetHeight ?? 0;
-      card.style.transform = `translate3d(${clientX - box.left - width / 2}px, ${clientY - box.top - height / 2}px, 0)`;
+      card.style.transform = `translate3d(${clientX - box.left + grabOffset.current.x}px, ${clientY - box.top + grabOffset.current.y - height}px, 0)`;
     },
     [cardRef, stageRef],
   );
@@ -98,6 +101,10 @@ export function useCarouselBeacon({
 
   const startFollowing = useCallback(() => {
     if (followingRef.current) return;
+    const small = beaconRef.current?.getBoundingClientRect();
+    grabOffset.current = small
+      ? { x: small.left - pointer.current.x, y: small.bottom - pointer.current.y }
+      : { x: 0, y: 0 };
     followingRef.current = true;
     setFollowing(true);
     openCard(currentRef.current);

@@ -34,9 +34,9 @@ async function beaconCenter(page: Page) {
   return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
 }
 
-async function panelCenter(page: Page) {
+async function panelBottomLeft(page: Page) {
   const box = await page.locator('.hc-card:not(.hc-card--hold) .hc-card__panel').boundingBox();
-  return box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+  return box ? { x: box.x, y: box.y + box.height } : null;
 }
 
 async function cursorScale(page: Page) {
@@ -85,6 +85,22 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   expect(pulled!.x).toBeLessThan(resting!.x - 1);
   expect(pulled!.x).toBeGreaterThan(resting!.x - 26);
 
+  // Capture the small card's rendered bottom-left just before the fusion pointermove runs.
+  await page.evaluate(() => {
+    const w = window as unknown as { __lastSmallCardBox?: { left: number; bottom: number } };
+    w.__lastSmallCardBox = undefined;
+    document.addEventListener(
+      'pointermove',
+      () => {
+        const small = document.querySelector('.hc-beacon');
+        if (!small) return;
+        const box = small.getBoundingClientRect();
+        w.__lastSmallCardBox = { left: box.left, bottom: box.bottom };
+      },
+      { capture: true, once: true },
+    );
+  });
+
   // The pointer reaches the card's edge: small card + cursor merge into the big card.
   const fusePoint = { x: resting!.x - halfWidth - 20, y: resting!.y };
   await page.mouse.move(fusePoint.x, fusePoint.y);
@@ -92,20 +108,34 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   await expect(card).toHaveClass(/is-open/);
   await expect(card).toHaveAttribute('data-floating', '');
   await expect(beacon).toBeHidden();
+  const smallCorner = await page.evaluate(
+    () => (window as unknown as { __lastSmallCardBox?: { left: number; bottom: number } }).__lastSmallCardBox ?? null,
+  );
+  expect(smallCorner).not.toBeNull();
   await expect.poll(async () => {
-    const center = await panelCenter(page);
-    return center ? Math.hypot(center.x - fusePoint.x, center.y - fusePoint.y) : 999;
+    const corner = await panelBottomLeft(page);
+    return corner && smallCorner ? Math.hypot(corner.x - smallCorner.left, corner.y - smallCorner.bottom) : 999;
   }).toBeLessThan(4);
+  expect(
+    await page.locator('.hc-card:not(.hc-card--hold) .hc-card__panel').evaluate(
+      (panel) => getComputedStyle(panel).transformOrigin,
+    ),
+  ).toBe('0px 225px');
   await expect.poll(() => cursorScale(page)).toBeLessThan(0.05);
 
   // Still inside the judgement circle (with room for the pointer-follow sway): the card follows.
   const insidePoint = { x: field.clientX + field.radius - 30, y: field.clientY };
+  const cornerBefore = await panelBottomLeft(page);
   await page.mouse.move(insidePoint.x, insidePoint.y);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
   await expect.poll(async () => {
-    const center = await panelCenter(page);
-    return center ? Math.hypot(center.x - insidePoint.x, center.y - insidePoint.y) : 999;
-  }).toBeLessThan(4);
+    const corner = await panelBottomLeft(page);
+    if (!corner || !cornerBefore) return false;
+    return (
+      Math.abs(corner.x - cornerBefore.x - (insidePoint.x - fusePoint.x)) < 2 &&
+      Math.abs(corner.y - cornerBefore.y - (insidePoint.y - fusePoint.y)) < 2
+    );
+  }).toBe(true);
 
   // Cross the invisible circle: the card folds back into the small project card and the cursor returns.
   const fresh = await getField(page);
@@ -138,7 +168,11 @@ test('clicking the pointer-following card opens its project page', async ({ page
   const point = { x: beaconBox.x - 20, y: beaconBox.y + beaconBox.height / 2 };
   await page.mouse.move(point.x, point.y);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
-  await expect(page.locator('.hc-card:not(.hc-card--hold)')).toHaveClass(/is-open/);
+  const card = page.locator('.hc-card:not(.hc-card--hold)');
+  await expect(card).toHaveClass(/is-open/);
+  await card.locator('.hc-card__panel').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+  });
   await page.mouse.click(point.x, point.y);
   await expect(page).toHaveURL(/\/work\/meeting-follow-up-agent\/$/);
 });

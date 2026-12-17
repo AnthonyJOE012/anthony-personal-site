@@ -73,7 +73,7 @@ test.describe('touch swipe turns exactly one project', () => {
 test.describe('existing touch gestures stay available', () => {
   test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 
-  test('tapping the rabbit still opens its card and long-press still previews four cards', async ({ page, context }) => {
+  test('tapping the rabbit still opens its card and long-press still previews six cards', async ({ page, context }) => {
     const errors = trackErrors(page);
     await loadCarousel(page);
     const stage = await page.locator('.hc-stage').boundingBox();
@@ -101,7 +101,7 @@ test.describe('existing touch gestures stay available', () => {
       type: 'touchStart',
       touchPoints: [{ x: point.x, y: point.y, id: 7 }],
     });
-    await expect.poll(() => page.locator('.hc-card--hold.is-open').count()).toBe(4);
+    await expect.poll(() => page.locator('.hc-card--hold.is-open').count()).toBe(6);
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => page.locator('.hc-card--hold.is-open').count()).toBe(0);
     expect(errors).toEqual([]);

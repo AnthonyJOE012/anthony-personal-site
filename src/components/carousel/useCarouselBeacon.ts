@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type { Rig } from './controller';
-import { BEACON_FUSE_RADIUS, beaconCardGap, beaconCardPull, beaconField, insideBeacon } from './beacon';
+import {
+  BEACON_FUSE_RADIUS,
+  beaconCardCenter,
+  beaconCardGap,
+  beaconCardPull,
+  beaconField,
+  insideBeacon,
+} from './beacon';
 import type { CarouselCards } from './useCarouselCards';
 import type { CarouselMode } from './useCarouselTurns';
 
@@ -14,8 +21,9 @@ export type BeaconPointer = {
 /**
  * Desktop: the current rabbit's small project card is pulled towards a nearby pointer, fuses
  * with it when the pointer reaches the card, and unfolds into the big project card, which follows the
- * pointer while it remains inside the rabbit's invisible judgement circle. Leaving the
- * circle folds the card back into the small card and lets the black cursor dot return.
+ * pointer while it remains inside the rabbit's invisible judgement area (its circle plus the
+ * resting card's top-right corner). Leaving folds the card back into the small card and lets the
+ * black cursor dot return.
  *
  * Touch has no hover state: the small card is a button and its click opens the anchored card.
  */
@@ -39,6 +47,7 @@ export function useCarouselBeacon({
 }) {
   const { cardRef, cardOpen, openCard, closeCard } = cards;
   const beaconRef = useRef<HTMLButtonElement>(null);
+  const beaconSize = useRef({ halfWidth: 0, halfHeight: 0 });
   const [following, setFollowing] = useState(false);
   const followingRef = useRef(false);
   const isFollowing = useCallback(() => followingRef.current, []);
@@ -57,7 +66,7 @@ export function useCarouselBeacon({
     [cardRef, stageRef],
   );
 
-  /** Draw the resting or magnetically pulled small card at the current rabbit's field centre. */
+  /** Draw the resting or magnetically pulled small card at the current rabbit's top-right corner. */
   const drawBeacon = useCallback(() => {
     const beacon = beaconRef.current;
     const stage = stageRef.current;
@@ -71,7 +80,9 @@ export function useCarouselBeacon({
     const canPull = pointer.current.inside && pointer.current.mouse && !rig.dragging && !rig.introSpin;
     const halfWidth = beacon.offsetWidth / 2;
     const halfHeight = beacon.offsetHeight / 2;
-    const placed = canPull ? beaconCardPull(field, halfWidth, halfHeight, x, y) : field;
+    beaconSize.current = { halfWidth, halfHeight };
+    const center = beaconCardCenter(rect, halfWidth, halfHeight);
+    const placed = canPull ? beaconCardPull(center, halfWidth, halfHeight, x, y) : center;
     beacon.style.transform = `translate3d(${placed.x}px, ${placed.y}px, 0) translate(-50%, -50%)`;
     beacon.dataset.ready = '';
   }, [currentRef, mode, pointer, rig, stageRef]);
@@ -108,9 +119,15 @@ export function useCarouselBeacon({
     const field = beaconField(rect);
     const x = pointer.current.x - box.left;
     const y = pointer.current.y - box.top;
+    const beacon = beaconRef.current;
+    const halfWidth = beacon?.offsetWidth ? beacon.offsetWidth / 2 : beaconSize.current.halfWidth;
+    const halfHeight = beacon?.offsetHeight ? beacon.offsetHeight / 2 : beaconSize.current.halfHeight;
+    const center = beaconCardCenter(rect, halfWidth, halfHeight);
 
     if (followingRef.current) {
-      if (!pointer.current.inside || !insideBeacon(field, x, y)) {
+      const inCircle = insideBeacon(field, x, y);
+      const onCard = beaconCardGap(center, halfWidth, halfHeight, x, y) <= BEACON_FUSE_RADIUS;
+      if (!pointer.current.inside || !(inCircle || onCard)) {
         endFollowing();
         return;
       }
@@ -121,10 +138,8 @@ export function useCarouselBeacon({
     // An anchored card (touch tap, long press) has its own positioning path.
     if (cardOpen) return;
 
-    const beacon = beaconRef.current;
-    const gap = beacon
-      ? beaconCardGap(field, beacon.offsetWidth / 2, beacon.offsetHeight / 2, x, y)
-      : Infinity;
+    beaconSize.current = { halfWidth, halfHeight };
+    const gap = beacon ? beaconCardGap(center, halfWidth, halfHeight, x, y) : Infinity;
     const canFuse =
       pointer.current.inside &&
       pointer.current.mouse &&

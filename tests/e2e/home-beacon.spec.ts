@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { beaconField } from '../../src/components/carousel/beacon';
+import { beaconCardCenter, beaconField } from '../../src/components/carousel/beacon';
 import type { RabbitRect } from '../../src/components/carousel/controller';
 import {
   currentProject,
@@ -26,7 +26,7 @@ async function getField(page: Page) {
   const stage = await page.locator('.hc-stage').boundingBox();
   if (!rect || !stage) throw new Error('Carousel field is not ready');
   const field = beaconField(rect);
-  return { ...field, clientX: stage.x + field.x, clientY: stage.y + field.y };
+  return { ...field, rect, clientX: stage.x + field.x, clientY: stage.y + field.y };
 }
 
 async function beaconCenter(page: Page) {
@@ -60,22 +60,33 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   const field = await getField(page);
   const resting = await beaconCenter(page);
   expect(resting).not.toBeNull();
-  expect(Math.hypot(resting!.x - field.clientX, resting!.y - field.clientY)).toBeLessThan(2);
   const beaconBox = await beacon.boundingBox();
   if (!beaconBox) throw new Error('Small project card is not visible');
   const halfWidth = beaconBox.width / 2;
+  const halfHeight = beaconBox.height / 2;
+  const stageLeft = field.clientX - field.x;
+  const stageTop = field.clientY - field.y;
+  const expectedCenter = beaconCardCenter(field.rect, halfWidth, halfHeight);
+  expect(
+    Math.hypot(
+      resting!.x - (stageLeft + expectedCenter.x),
+      resting!.y - (stageTop + expectedCenter.y),
+    ),
+  ).toBeLessThan(2);
+  expect(beaconBox.x).toBeLessThan(stageLeft + field.rect.right);
+  expect(beaconBox.y + beaconBox.height).toBeGreaterThan(stageTop + field.rect.top);
 
   // Near the card's left edge (70px away): magnetised, but not fused yet.
-  await page.mouse.move(field.clientX - halfWidth - 70, field.clientY);
+  await page.mouse.move(resting!.x - halfWidth - 70, resting!.y);
   await page.waitForTimeout(120);
   await expect(card).not.toHaveClass(/is-open/);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'idle');
   const pulled = await beaconCenter(page);
-  expect(pulled!.x).toBeLessThan(field.clientX - 1);
-  expect(pulled!.x).toBeGreaterThan(field.clientX - 26);
+  expect(pulled!.x).toBeLessThan(resting!.x - 1);
+  expect(pulled!.x).toBeGreaterThan(resting!.x - 26);
 
   // The pointer reaches the card's edge: small card + cursor merge into the big card.
-  const fusePoint = { x: field.clientX - halfWidth - 20, y: field.clientY };
+  const fusePoint = { x: resting!.x - halfWidth - 20, y: resting!.y };
   await page.mouse.move(fusePoint.x, fusePoint.y);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
   await expect(card).toHaveClass(/is-open/);
@@ -106,8 +117,15 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   await expect.poll(() => cursorScale(page)).toBeGreaterThan(0.9);
   await expect.poll(async () => {
     const center = await beaconCenter(page);
+    if (!center) return 999;
     const current = await getField(page);
-    return center ? Math.hypot(center.x - current.clientX, center.y - current.clientY) : 999;
+    const left = current.clientX - current.x;
+    const top = current.clientY - current.y;
+    const expected = beaconCardCenter(current.rect, halfWidth, halfHeight);
+    return Math.hypot(
+      center.x - (left + expected.x),
+      center.y - (top + expected.y),
+    );
   }).toBeLessThan(4);
 
   expect(errors).toEqual([]);
@@ -115,8 +133,9 @@ test('the small project card magnetises, fuses into a pointer-following card, an
 
 test('clicking the pointer-following card opens its project page', async ({ page }) => {
   await loadCarousel(page);
-  const field = await getField(page);
-  const point = { x: field.clientX - 20, y: field.clientY };
+  const beaconBox = await page.locator('.hc-beacon').boundingBox();
+  if (!beaconBox) throw new Error('Small project card is not visible');
+  const point = { x: beaconBox.x - 20, y: beaconBox.y + beaconBox.height / 2 };
   await page.mouse.move(point.x, point.y);
   await expect(page.locator('.hc-stage')).toHaveAttribute('data-beacon', 'fused');
   await expect(page.locator('.hc-card:not(.hc-card--hold)')).toHaveClass(/is-open/);

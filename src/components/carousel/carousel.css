@@ -1,14 +1,17 @@
 /*
   Home carousel. Positions come from the Figma index frames:
   desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
-  mobile 402 x 874 — dots row at (75, 290), carousel 366 x 240.8 at (18, 418).
-  The dots sit between the language toggle and the carousel. In 3D the current project is a small
-  floating card on the rabbit; the static fallback keeps its title under the selected top dot.
+  mobile 402 x 874 — carousel 366 x 240.8 at (18, 260), twelve dots in a 360px row below it.
+  On desktop the dots stay above the carousel. In 3D the current project is a small floating
+  card on the rabbit; the static fallback keeps its title under the selected dot.
   The parent decides the frame: .hc fills the nearest positioned ancestor.
 */
 .hc {
   --hc-dot: var(--u);
   --hc-label-size: max(15px, calc(20 * var(--u)));
+  --hc-shadow:
+    0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.12),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.08);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -193,6 +196,7 @@
   border-radius: 0;
   overflow: hidden;
   background: rgb(255 255 255 / 0.99);
+  box-shadow: var(--hc-shadow);
   color: var(--ink);
   font-size: var(--hc-label-size);
   text-align: left;
@@ -282,6 +286,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   height: calc(225 * var(--u));
   /* not quite opaque: Chrome's occlusion culling otherwise blanks part of the 3D canvas */
   background: rgb(255 255 255 / 0.99);
+  box-shadow: var(--hc-shadow);
   color: var(--ink);
   font-size: calc(20 * var(--u));
   line-height: calc(23 * var(--u));
@@ -359,9 +364,14 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
     --hc-label-size: calc(14 * var(--m));
   }
 
-  /* The phone reference frame puts the dots at y 290 and the carousel at y 418. */
+  /* Twelve dots sit below the carousel; both move up together from the old phone frame. */
   .hc-dots {
-    top: calc(290 * var(--m));
+    top: calc(520 * var(--m));
+  }
+
+  .hc-dot {
+    width: calc(30 * var(--hc-dot));
+    height: calc(30 * var(--hc-dot));
   }
 
   .hc-dot[aria-current="true"] .hc-dot__label {
@@ -369,7 +379,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   }
 
   .hc-stage {
-    top: calc(418 * var(--m));
+    top: calc(260 * var(--m));
     left: calc(50% - 183 * var(--m));
     width: calc(366 * var(--m));
     height: calc(240.8 * var(--m));

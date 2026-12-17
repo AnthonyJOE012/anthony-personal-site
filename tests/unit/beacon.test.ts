@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   BEACON_CIRCLE_SCALE,
+  BEACON_CARD_OVERLAP,
   BEACON_PULL_RADIUS,
+  beaconCardCenter,
   beaconCardGap,
   beaconCardPull,
   beaconField,
@@ -12,6 +14,16 @@ import type { RabbitRect } from '../../src/components/carousel/controller';
 const rect: RabbitRect = { left: 100, right: 200, top: 50, bottom: 150, cx: 150, depth: 1 };
 const halfWidth = 98.5;
 const halfHeight = 46.5;
+
+describe('beaconCardCenter', () => {
+  it('puts the small card slightly overlapping the rabbit top-right corner', () => {
+    const center = beaconCardCenter(rect, halfWidth, halfHeight);
+    expect(center.x).toBeCloseTo(rect.right + halfWidth * (1 - BEACON_CARD_OVERLAP));
+    expect(center.y).toBeCloseTo(rect.top - halfHeight * (1 - BEACON_CARD_OVERLAP));
+    expect(rect.right - (center.x - halfWidth)).toBeCloseTo(halfWidth * BEACON_CARD_OVERLAP);
+    expect(center.y + halfHeight - rect.top).toBeCloseTo(halfHeight * BEACON_CARD_OVERLAP);
+  });
+});
 
 describe('beaconField', () => {
   it('centres on the rabbit box and encloses its bounding circle with room', () => {

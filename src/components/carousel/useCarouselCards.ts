@@ -45,7 +45,7 @@ export function useCarouselCards(rig: Rig) {
     setHoldCards((shown) => (shown.length ? [] : shown));
   }, []);
 
-  /** The closer half of the turntable (4 of 7); the ones behind them keep their cards hidden. */
+  /** The closer half of the turntable (six of twelve); the ones behind them keep their cards hidden. */
   const frontProjectIndices = useCallback(() => {
     const ranked = projects
       .map((_, index) => ({ index, angle: Math.abs(wrap(projectTheta[index] - rig.value)) }))

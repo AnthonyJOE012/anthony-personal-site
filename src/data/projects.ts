@@ -1,8 +1,7 @@
 /*
-  The seven projects on the carousel, in the order of the progress dots.
-  seat: the rabbit (Blender seat empty) that carries the project. The seat angles stay fixed;
-  the labels cycle round them so 01→…→07 are consecutive and turn clockwise, and the one
-  180° gap sits between 07 and 01 (04→05 is now the same 30° step as its neighbours).
+  The twelve projects on the carousel, in the order of the progress dots.
+  seat: the rabbit (Blender seat empty) that carries the project. All twelve seats are in play,
+  so following the labels 01→…→12 is one clockwise 30° step after another and wraps to 01.
   cardTitle keeps the line breaks of the Figma card.
   facts: the columns at the top of the project page (Figma work / 01), one string per line.
 */
@@ -72,10 +71,20 @@ export const projects: Project[] = [
     cardTitle: { en: 'Live\nTask\nList', zh: '实时\n任务清单' },
     line: { en: 'What the agent is doing, while it works.', zh: 'Agent 在做什么，边做边给你看。' },
   },
-  ...['04', '05', '06', '07'].map((num, i) => ({
+  ...['04', '05', '06', '07', '08', '09', '10', '11', '12'].map((num, i) => ({
     num,
     slug: null,
-    seat: ['seat_04', 'seat_05', 'seat_06', 'seat_07'][i],
+    seat: [
+      'seat_04',
+      'seat_05',
+      'seat_06',
+      'seat_07',
+      'seat_08',
+      'seat_09',
+      'seat_10',
+      'seat_11',
+      'seat_12',
+    ][i],
     title: soon,
     cardTitle: soon,
     line: { en: '', zh: '' },
@@ -95,7 +104,7 @@ export function projectBySlug(slug: string): Project | undefined {
 }
 
 /**
-  Figma work sidebar, group "others": smaller pieces outside the seven projects.
+  Figma work sidebar, group "others": smaller pieces outside the twelve projects.
   The ones without a block yet are grey and say "coming soon" after their kind.
 */
 export interface OtherWork {

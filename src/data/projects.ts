@@ -1,7 +1,8 @@
 /*
   The seven projects on the carousel, in the order of the progress dots.
-  seat: the rabbit (Blender seat empty) that carries the project. With project 01 in front,
-  02–04 are the rabbits to its left and 05–07 come round from the right, as in the Figma states.
+  seat: the rabbit (Blender seat empty) that carries the project. The seat angles stay fixed;
+  the labels cycle round them so 01→…→07 are consecutive and turn clockwise, and the one
+  180° gap sits between 07 and 01 (04→05 is now the same 30° step as its neighbours).
   cardTitle keeps the line breaks of the Figma card.
   facts: the columns at the top of the project page (Figma work / 01), one string per line.
 */
@@ -34,7 +35,7 @@ export const projects: Project[] = [
   {
     num: '01',
     slug: 'meeting-follow-up-agent',
-    seat: 'seat_04',
+    seat: 'seat_01',
     title: { en: 'Meeting Follow-up Agent', zh: '会后跟进 Agent' },
     cardTitle: { en: 'Meeting\nFollow-up\nAgent', zh: '会后跟进\nAgent' },
     line: { en: 'Follow-ups that ask before they send.', zh: '发出去之前，先问你一声。' },
@@ -58,7 +59,7 @@ export const projects: Project[] = [
   {
     num: '02',
     slug: 'ai-shopping-agent',
-    seat: 'seat_03',
+    seat: 'seat_02',
     title: { en: 'AI Shopping Agent', zh: 'AI 购物 Agent' },
     cardTitle: { en: 'AI\nShopping\nAgent', zh: 'AI 购物\nAgent' },
     line: { en: 'Shows why it picked, before you pay.', zh: '付款之前，先告诉你为什么选它。' },
@@ -66,7 +67,7 @@ export const projects: Project[] = [
   {
     num: '03',
     slug: 'live-task-list',
-    seat: 'seat_02',
+    seat: 'seat_03',
     title: { en: 'Live Task List', zh: '实时任务清单' },
     cardTitle: { en: 'Live\nTask\nList', zh: '实时\n任务清单' },
     line: { en: 'What the agent is doing, while it works.', zh: 'Agent 在做什么，边做边给你看。' },
@@ -74,7 +75,7 @@ export const projects: Project[] = [
   ...['04', '05', '06', '07'].map((num, i) => ({
     num,
     slug: null,
-    seat: ['seat_01', 'seat_07', 'seat_06', 'seat_05'][i],
+    seat: ['seat_04', 'seat_05', 'seat_06', 'seat_07'][i],
     title: soon,
     cardTitle: soon,
     line: { en: '', zh: '' },

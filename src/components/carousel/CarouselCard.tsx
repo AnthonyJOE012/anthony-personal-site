@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent, RefObject } from 'react';
+import type { MouseEvent, RefObject } from 'react';
 import { projectHref, projects, type Locale, type Project } from '../../data/projects';
 
 function CardPanel({ project, locale }: { project: Project; locale: Locale }) {
@@ -34,30 +34,27 @@ export function ProjectCard({
   locale,
   href,
   open,
+  floating = false,
   navigate,
   onNavigate,
-  onPointerEnter,
-  onPointerLeave,
 }: {
   cardRef: RefObject<HTMLAnchorElement | null>;
   project: Project;
   locale: Locale;
   href?: string;
   open: boolean;
+  floating?: boolean;
   navigate: boolean;
   onNavigate?: (href: string) => void;
-  onPointerEnter: () => void;
-  onPointerLeave: (event: PointerEvent<HTMLAnchorElement>) => void;
 }) {
   return (
     <a
       ref={cardRef}
       className={`hc-card${open ? ' is-open' : ''}`}
       href={href}
+      data-floating={floating ? '' : undefined}
       aria-hidden={!open}
       tabIndex={-1}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
       onClick={(event) => {
         if (!href) {
           event.preventDefault();

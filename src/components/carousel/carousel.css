@@ -141,10 +141,6 @@
   cursor: grab;
 }
 
-.hc-stage[data-over="rabbit"] {
-  cursor: pointer;
-}
-
 .hc-stage.is-dragging {
   cursor: grabbing;
 }
@@ -176,6 +172,45 @@
 
 .hc-canvas.is-ready {
   opacity: 1;
+}
+
+/* The current project's floating red dot. JS owns its transform; data-ready arrives with 3D. */
+.hc-beacon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: calc(26 * var(--hc-dot));
+  height: calc(26 * var(--hc-dot));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  appearance: none;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: manipulation;
+  will-change: transform;
+  transition:
+    opacity 0.16s var(--ease-out),
+    scale var(--t-dot) var(--ease-out);
+}
+
+.hc-beacon[data-ready] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+main[data-home-intro] .hc-beacon,
+.hc-stage.is-dragging .hc-beacon {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The red dot and the black cursor dot have fused; the card is now the cursor. */
+html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
+  scale: 0;
 }
 
 /*
@@ -217,6 +252,27 @@
   transform: none;
   pointer-events: auto;
   cursor: pointer;
+}
+
+/* The floating card unfolds from the fusion point, which is its centre. */
+.hc-card[data-floating] .hc-card__panel {
+  transform-origin: center;
+}
+
+.hc-card.is-open[data-floating] .hc-card__panel {
+  animation: hcCardBloom var(--t-card) var(--ease-out) both;
+}
+
+@keyframes hcCardBloom {
+  from {
+    opacity: 0;
+    scale: 0.12;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 .hc-card__thumb {

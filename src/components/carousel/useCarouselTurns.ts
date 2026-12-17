@@ -44,7 +44,7 @@ export function useCarouselTurns({
     (dir: 1 | -1) => {
       if (rig.introSpin) return;
       const to = dir > 0 ? nextIndex(currentRef.current) : prevIndex(currentRef.current);
-      rig.target = turnTo(rig.target, to, dir);
+      rig.target = turnTo(rig.target, to, dir > 0 ? -1 : 1);
       rig.omega = 7;
       show(to);
       rig.invalidate();
@@ -73,9 +73,9 @@ export function useCarouselTurns({
         dx *= window.innerWidth;
         dy *= window.innerHeight;
       }
-      // scrolling down, or fingers moving right, turns to the next project
+      // scrolling down, or fingers moving left, turns to the next project (clockwise)
       const px = Math.abs(dx) > Math.abs(dy) ? -dx : dy;
-      const d = Math.max(-0.35, Math.min(0.35, px * WHEEL));
+      const d = Math.max(-0.35, Math.min(0.35, -px * WHEEL));
       const w = wheel.current;
       if (!w.active) {
         w.active = true;

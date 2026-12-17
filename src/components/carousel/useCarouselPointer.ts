@@ -10,11 +10,14 @@ import {
 } from 'react';
 import { projectHref, projects, type Locale } from '../../data/projects';
 import type { Rig } from './controller';
-import { nearestProject, settle } from './rig';
+import { nearestProject, nextIndex, prevIndex, settle, turnTo } from './rig';
+import { useCarouselBeacon } from './useCarouselBeacon';
 import type { CarouselCards } from './useCarouselCards';
 import type { CarouselMode } from './useCarouselTurns';
 
 const HOLD_DELAY = 180; // ms a finger has to stay still before the front-half cards appear
+const TOUCH_SWIPE_COMMIT = 24; // px before a swipe turns to the adjacent project
+const TOUCH_SWIPE_FULL = 80; // px over which the one allowed step reaches full turn
 
 type Drag = {
   id: number;
@@ -63,8 +66,6 @@ export function useCarouselPointer({
     holdTimer,
     openCard,
     closeCard,
-    closeSoon,
-    keepCardOpen,
     clearHold,
     frontProjectIndices,
   } = cards;
@@ -72,6 +73,16 @@ export function useCarouselPointer({
   const pointer = useRef({ x: 0, y: 0, inside: false, mouse: false });
   const drag = useRef<Drag | null>(null);
   const suppressClick = useRef(false);
+  const isBusy = useCallback(() => Boolean(drag.current), []);
+  const { beaconRef, onBeaconClick, following, isFollowing, sync, endFollowing } = useCarouselBeacon({
+    rig,
+    mode,
+    stageRef,
+    currentRef,
+    pointer,
+    cards,
+    isBusy,
+  });
 
   /** project rabbit under a viewport point, front-most first */
   const hitTest = useCallback(
@@ -97,22 +108,7 @@ export function useCarouselPointer({
     [rig, stageRef],
   );
 
-  const hoverAt = useCallback(
-    (clientX: number, clientY: number, target: EventTarget | null) => {
-      if (rig.introSpin) return;
-      if (target instanceof Node && cardRef.current?.contains(target)) {
-        keepCardOpen();
-        return;
-      }
-      const hit = hitTest(clientX, clientY);
-      if (hit !== null) openCard(hit);
-      else if (cardIndex.current !== null) closeSoon();
-      if (stageRef.current) stageRef.current.dataset.over = hit !== null ? 'rabbit' : '';
-    },
-    [cardIndex, cardRef, closeSoon, hitTest, keepCardOpen, openCard, rig, stageRef],
-  );
-
-  // the scene calls this after every frame: keep the card on its rabbit, re-check the hover
+  // the scene calls this after every frame: position anchored cards and sync the red dot
   useEffect(() => {
     rig.onFrame = () => {
       const stage = stageRef.current;
@@ -134,21 +130,24 @@ export function useCarouselPointer({
           const x = Math.min(Math.max(r.cx, min), Math.max(min, max));
           card.style.transform = `translate3d(${x}px, ${r.top - rise}px, 0)`;
         };
-        place(cardRef.current, cardIndex.current);
+        if (!isFollowing()) place(cardRef.current, cardIndex.current);
         for (const [index, card] of holdCardRefs.current.entries()) place(card, index);
       }
-      const p = pointer.current;
-      if (p.inside && p.mouse && !rig.dragging && (rig.velocity !== 0 || rig.swaying)) hoverAt(p.x, p.y, null);
+      sync();
     };
     return () => {
       rig.onFrame = null;
     };
-  }, [cardIndex, cardRef, holdCardRefs, hoverAt, rig, stageRef]);
+  }, [cardIndex, cardRef, holdCardRefs, isFollowing, rig, stageRef, sync]);
 
   // ---- pointer: drag to turn, hover or tap for cards ----
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== '3d' || e.button !== 0 || rig.introSpin) return;
-    if (e.target instanceof Element && e.target.closest('.hc-card')) return;
+    if (e.target instanceof Element && e.target.closest('.hc-card, .hc-beacon')) return;
+    if (isFollowing()) {
+      endFollowing();
+      return;
+    }
     clearHold();
     drag.current = {
       id: e.pointerId,
@@ -202,20 +201,31 @@ export function useCarouselPointer({
       }
       if (d.moved) {
         const width = stage.clientWidth || 1;
-        // dragging across the whole carousel turns it half a round
-        rig.target = d.theta0 + (dx / width) * Math.PI;
-        const now = performance.now();
-        const dt = (now - d.lastT) / 1000;
-        if (dt > 0) d.v = 0.7 * (((e.clientX - d.lastX) / width) * Math.PI / dt) + 0.3 * d.v;
-        d.lastX = e.clientX;
-        d.lastT = now;
-        const near = nearestProject(rig.target);
-        if (near !== currentRef.current) show(near);
+        if (d.mouse) {
+          // dragging across the whole carousel turns it half a round
+          rig.target = d.theta0 + (dx / width) * Math.PI;
+          const now = performance.now();
+          const dt = (now - d.lastT) / 1000;
+          if (dt > 0) d.v = 0.7 * (((e.clientX - d.lastX) / width) * Math.PI / dt) + 0.3 * d.v;
+          d.lastX = e.clientX;
+          d.lastT = now;
+          const near = nearestProject(rig.target);
+          if (near !== currentRef.current) show(near);
+          rig.invalidate();
+          return;
+        }
+        // Touch: preview at most the adjacent project in the swipe direction (left = next).
+        const dir: 1 | -1 = dx < 0 ? -1 : 1;
+        const to = dir < 0 ? nextIndex(d.from) : prevIndex(d.from);
+        const end = turnTo(d.theta0, to, dir);
+        rig.target = d.theta0 + (end - d.theta0) * Math.min(1, Math.abs(dx) / TOUCH_SWIPE_FULL);
+        rig.omega = 7;
+        show(Math.abs(dx) >= TOUCH_SWIPE_COMMIT ? to : d.from);
         rig.invalidate();
         return;
       }
     }
-    if (e.pointerType === 'mouse' && mode === '3d') hoverAt(e.clientX, e.clientY, e.target);
+    sync();
   };
 
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
@@ -230,6 +240,23 @@ export function useCarouselPointer({
       rig.dragging = false;
       stage?.classList.remove('is-dragging');
       if (stage?.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      if (!d.mouse) {
+        const dx = e.clientX - d.x0;
+        if (Math.abs(dx) >= TOUCH_SWIPE_COMMIT) {
+          const dir: 1 | -1 = dx < 0 ? -1 : 1;
+          const to = dir < 0 ? nextIndex(d.from) : prevIndex(d.from);
+          rig.target = turnTo(d.theta0, to, dir);
+          rig.omega = 7;
+          show(to);
+        } else {
+          rig.target = d.theta0;
+          rig.omega = 7;
+          show(d.from);
+        }
+        rig.invalidate();
+        suppressClick.current = false;
+        return;
+      }
       const v = performance.now() - d.lastT > 90 ? 0 : d.v; // the hand stopped before letting go
       const fling = Math.max(-1.4, Math.min(1.4, v * 0.15));
       const projected = rig.target + fling;
@@ -264,11 +291,9 @@ export function useCarouselPointer({
     }
   };
 
-  const onPointerLeave = (e: ReactPointerEvent<HTMLDivElement>) => {
+  const onPointerLeave = () => {
     pointer.current.inside = false;
-    if (stageRef.current) stageRef.current.dataset.over = '';
-    // A touch pointer leaves when the finger lifts; only the mouse uses leave-to-close.
-    if (e.pointerType === 'mouse' && !drag.current) closeSoon();
+    sync();
   };
 
   const onClickCapture = (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -297,5 +322,8 @@ export function useCarouselPointer({
     onPointerCancel: (e: ReactPointerEvent<HTMLDivElement>) => endDrag(e, true),
     onPointerLeave,
     onClickCapture,
+    beaconRef,
+    onBeaconClick,
+    beaconFollowing: following,
   };
 }

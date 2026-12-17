@@ -21,6 +21,7 @@ import { useCarouselPointer } from './useCarouselPointer';
 import CarouselDots, { dotTitle } from './CarouselDots';
 import { HoldCards, ProjectCard } from './CarouselCard';
 import './carousel.css';
+import { POINTER_MAGNET_PAUSED_ATTR } from '../pointerMagnet';
 
 const CarouselScene = lazy(() => import('./CarouselScene'));
 
@@ -123,7 +124,7 @@ export default function HomeCarousel({
     if (mode !== '3d' || !ready) return;
     introSpinStarted.current = true;
     const from = rig.value;
-    const to = from + Math.PI * 2;
+    const to = from - Math.PI * 2;
     rig.target = to;
     rig.velocity = 0;
     rig.introSpin = { from, to, start: performance.now(), duration: INTRO_SPIN_MS };
@@ -145,16 +146,7 @@ export default function HomeCarousel({
   );
 
   const cards = useCarouselCards(rig);
-  const {
-    cardOpen,
-    cardProject,
-    holdCards,
-    cardRef,
-    holdCardRefs,
-    closeCard,
-    closeSoon,
-    keepCardOpen,
-  } = cards;
+  const { cardOpen, cardProject, holdCards, cardRef, holdCardRefs, closeCard } = cards;
 
   const { goTo } = useCarouselTurns({
     rig,
@@ -165,7 +157,7 @@ export default function HomeCarousel({
     closeCard,
   });
 
-  const pointerHandlers = useCarouselPointer({
+  const { beaconRef, onBeaconClick, beaconFollowing, ...pointerHandlers } = useCarouselPointer({
     rig,
     mode,
     stageRef,
@@ -198,6 +190,7 @@ export default function HomeCarousel({
         className="hc-stage"
         data-mode={mode}
         data-ready={ready ? '' : undefined}
+        data-beacon={beaconFollowing ? 'fused' : 'idle'}
         {...pointerHandlers}
       >
         {posterBase && (
@@ -234,6 +227,19 @@ export default function HomeCarousel({
           </SceneBoundary>
         )}
 
+        {mode === '3d' && (
+          <button
+            ref={beaconRef}
+            type="button"
+            className="hc-beacon"
+            aria-label={`${projects[current].num} ${dotTitle(projects[current], locale)}`}
+            tabIndex={-1}
+            hidden={cardOpen || holdCards.length > 0}
+            onClick={onBeaconClick}
+            {...{ [POINTER_MAGNET_PAUSED_ATTR]: '' }}
+          />
+        )}
+
         <ProjectCard
           cardRef={cardRef}
           project={project}
@@ -242,10 +248,7 @@ export default function HomeCarousel({
           open={cardOpen}
           navigate={navigate}
           onNavigate={onNavigate}
-          onPointerEnter={keepCardOpen}
-          onPointerLeave={(e) => {
-            if (e.pointerType === 'mouse') closeSoon();
-          }}
+          floating={beaconFollowing}
         />
 
         <HoldCards

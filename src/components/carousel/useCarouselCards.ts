@@ -14,14 +14,12 @@ export function useCarouselCards(rig: Rig) {
   const cardRef = useRef<HTMLAnchorElement>(null);
   const holdCardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const cardIndex = useRef<number | null>(null);
-  const closeTimer = useRef<number>(0);
   const holdTimer = useRef(0);
 
   useEffect(() => () => window.clearTimeout(holdTimer.current), []);
 
   const openCard = useCallback(
     (index: number) => {
-      window.clearTimeout(closeTimer.current);
       if (cardIndex.current !== index) {
         cardIndex.current = index;
         setCardProject(index);
@@ -35,22 +33,12 @@ export function useCarouselCards(rig: Rig) {
   );
 
   const closeCard = useCallback(() => {
-    window.clearTimeout(closeTimer.current);
     if (cardIndex.current === null) return;
     cardIndex.current = null;
     rig.liftTarget.fill(0);
     rig.invalidate();
     setCardOpen(false);
   }, [rig]);
-
-  const closeSoon = useCallback(() => {
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(closeCard, 140);
-  }, [closeCard]);
-
-  const keepCardOpen = useCallback(() => {
-    window.clearTimeout(closeTimer.current);
-  }, []);
 
   const clearHold = useCallback(() => {
     window.clearTimeout(holdTimer.current);
@@ -73,12 +61,9 @@ export function useCarouselCards(rig: Rig) {
     cardRef,
     holdCardRefs,
     cardIndex,
-    closeTimer,
     holdTimer,
     openCard,
     closeCard,
-    closeSoon,
-    keepCardOpen,
     clearHold,
     frontProjectIndices,
   };

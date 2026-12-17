@@ -41,12 +41,13 @@ test('the opening starts text and turntable together, turns once, and replays on
   expect(new Set(snapshot.easings).size).toBe(1);
   expect(snapshot.spin).not.toBeNull();
   expect(snapshot.spin!.duration).toBe(1400);
-  expect(snapshot.spin!.to - snapshot.spin!.from).toBeCloseTo(Math.PI * 2, 4);
+  expect(snapshot.spin!.from).toBeCloseTo(Math.PI / 2, 5);
+  expect(snapshot.spin!.to - snapshot.spin!.from).toBeCloseTo(-Math.PI * 2, 4);
   expect(Math.max(...snapshot.starts.map((start) => Math.abs(start! - snapshot.spin!.start)))).toBeLessThan(50);
 
   await waitForIntroEnd(page);
   const finalState = await rigState(page);
-  expect(finalState!.value).toBeCloseTo(Math.PI * 2, 3);
+  expect(finalState!.value).toBeCloseTo(snapshot.spin!.to, 3);
   expect(finalState!.value).toBeCloseTo(finalState!.target, 3);
   expect(await page.locator('main').getAttribute('data-home-intro')).toBeNull();
 
@@ -54,7 +55,7 @@ test('the opening starts text and turntable together, turns once, and replays on
   await waitForIntroStart(page);
   await waitForIntroEnd(page);
   const reloaded = await rigState(page);
-  expect(reloaded!.value).toBeCloseTo(Math.PI * 2, 3);
+  expect(reloaded!.value).toBeCloseTo(snapshot.spin!.to, 3);
 
   expect(errors).toEqual([]);
 });

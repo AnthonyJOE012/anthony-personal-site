@@ -70,6 +70,7 @@ export function useCarouselPointer({
 
   const pointer = useRef({ x: 0, y: 0, inside: false, mouse: false });
   const drag = useRef<Drag | null>(null);
+  const fastSwipeTarget = useRef<number | null>(null);
   const suppressClick = useRef(false);
   const isBusy = useCallback(() => Boolean(drag.current), []);
   const { beaconRef, onBeaconClick, following, isFollowing, sync, endFollowing } = useCarouselBeacon({
@@ -131,6 +132,12 @@ export function useCarouselPointer({
         if (!isFollowing()) place(cardRef.current, cardIndex.current);
         for (const [index, card] of holdCardRefs.current.entries()) place(card, index);
       }
+      const fastTo = fastSwipeTarget.current;
+      if (fastTo !== null) {
+        const near = nearestProject(rig.value);
+        if (near !== currentRef.current) show(near);
+        if (near === fastTo) fastSwipeTarget.current = null;
+      }
       sync();
     };
     return () => {
@@ -141,6 +148,7 @@ export function useCarouselPointer({
   // ---- pointer: drag to turn, hover or tap for cards ----
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== '3d' || e.button !== 0 || rig.introSpin) return;
+    fastSwipeTarget.current = null;
     if (e.target instanceof Element && e.target.closest('.hc-card')) return;
     if (isFollowing()) {
       endFollowing();
@@ -228,7 +236,13 @@ export function useCarouselPointer({
         const end = turnTo(d.theta0, to, dir);
         rig.target = d.theta0 + (end - d.theta0) * Math.min(1, Math.abs(dx) / TOUCH_SWIPE_FULL);
         rig.omega = 7;
-        show(steps ? to : d.from);
+        if (steps > 1) {
+          fastSwipeTarget.current = to;
+          show(nearestProject(rig.value));
+        } else {
+          fastSwipeTarget.current = null;
+          show(steps ? to : d.from);
+        }
         rig.invalidate();
         return;
       }
@@ -257,8 +271,15 @@ export function useCarouselPointer({
           const to = touchSwipeIndex(d.from, dir, steps);
           rig.target = turnTo(d.theta0, to, dir);
           rig.omega = 7;
-          show(to);
+          if (steps > 1) {
+            fastSwipeTarget.current = to;
+            show(nearestProject(rig.value));
+          } else {
+            fastSwipeTarget.current = null;
+            show(to);
+          }
         } else {
+          fastSwipeTarget.current = null;
           rig.target = d.theta0;
           rig.omega = 7;
           show(d.from);

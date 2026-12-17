@@ -79,24 +79,46 @@ test.describe('a fast flick can skip up to four projects', () => {
     await loadCarousel(page);
     expect(await currentProject(page)).toBe(1);
     const start = (await rigState(page))!.target;
+    await page.evaluate(() => {
+      const w = window as unknown as { __dotSequence?: number[] };
+      w.__dotSequence = [];
+      const read = () => {
+        const label = document.querySelector('.hc-dot[aria-current="true"]')?.getAttribute('aria-label');
+        if (!label) return;
+        const num = Number(label.slice(0, 2));
+        if (w.__dotSequence!.at(-1) !== num) w.__dotSequence!.push(num);
+      };
+      read();
+      new MutationObserver(read).observe(document.querySelector('.hc-dots')!, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-current'],
+      });
+    });
+    const dotSequence = () =>
+      page.evaluate(() => (window as unknown as { __dotSequence?: number[] }).__dotSequence ?? []);
 
     await swipe(client, page, -180, 5);
     await expect.poll(() => currentProject(page)).toBe(5);
     await waitForSettled(page);
     expect((await rigState(page))!.target - start).toBeCloseTo((-4 * Math.PI) / 6, 3);
+    expect(await dotSequence()).toEqual([1, 2, 3, 4, 5]);
 
     await swipe(client, page, -180, 5);
     await expect.poll(() => currentProject(page)).toBe(9);
     await waitForSettled(page);
+    expect(await dotSequence()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
     await swipe(client, page, 180, 5);
     await expect.poll(() => currentProject(page)).toBe(5);
     await waitForSettled(page);
+    expect(await dotSequence()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5]);
 
     // A very long fast drag still stops four steps away instead of running on.
     await swipe(client, page, -320, 5);
     await expect.poll(() => currentProject(page)).toBe(9);
     await waitForSettled(page);
+    expect(await dotSequence()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 5, 6, 7, 8, 9]);
 
     await swipe(client, page, -12, 5);
     await page.waitForTimeout(200);

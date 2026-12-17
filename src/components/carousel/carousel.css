@@ -12,7 +12,10 @@
   --hc-shadow:
     0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
     0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
-  --hc-morph-duration: var(--intro-duration, 1400ms);
+  /* White base card at half the previous speed; detail layer at that ×0.4 (7s), starting at 80%. */
+  --hc-morph-duration: calc(var(--intro-duration, 1400ms) * 2);
+  --hc-morph-detail-duration: calc(var(--hc-morph-duration) * 2.5);
+  --hc-morph-detail-delay: calc(var(--hc-morph-duration) * 0.8);
   --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
   position: absolute;
   inset: 0;
@@ -355,7 +358,8 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 }
 
 .hc-card.is-open[data-morph] .hc-card__thumb {
-  animation: hcCardThumbReveal var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+  animation: hcCardThumbReveal var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    var(--hc-morph-detail-delay) backwards;
 }
 
 @keyframes hcCardThumbReveal {
@@ -369,7 +373,6 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 }
 
 .hc-card__title,
-.hc-card__line,
 .hc-card__num {
   position: absolute;
   left: calc(223 * var(--u));
@@ -386,7 +389,8 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 }
 
 .hc-card.is-open[data-morph] .hc-card__title {
-  animation: hcCardTitleMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+  animation: hcCardTitleMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    var(--hc-morph-detail-delay) backwards;
 }
 
 @keyframes hcCardTitleMorph {
@@ -408,28 +412,6 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   }
 }
 
-.hc-card__line {
-  top: calc(98 * var(--u));
-  width: calc(124 * var(--u));
-  color: var(--muted);
-}
-
-.hc-card.is-open[data-morph] .hc-card__line {
-  animation: hcCardLineMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
-}
-
-@keyframes hcCardLineMorph {
-  from {
-    opacity: 0;
-    transform: translateY(calc(14 * var(--u)));
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .hc-card__num {
   left: auto;
   right: calc(107 * var(--u));
@@ -439,7 +421,8 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
 }
 
 .hc-card.is-open[data-morph] .hc-card__num {
-  animation: hcCardNumMorph var(--hc-morph-duration) var(--hc-morph-ease) backwards;
+  animation: hcCardNumMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    var(--hc-morph-detail-delay) backwards;
 }
 
 @keyframes hcCardNumMorph {
@@ -503,7 +486,6 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   .hc-card.is-open[data-morph] .hc-card__panel,
   .hc-card.is-open[data-morph] .hc-card__thumb,
   .hc-card.is-open[data-morph] .hc-card__title,
-  .hc-card.is-open[data-morph] .hc-card__line,
   .hc-card.is-open[data-morph] .hc-card__num {
     animation: none;
   }

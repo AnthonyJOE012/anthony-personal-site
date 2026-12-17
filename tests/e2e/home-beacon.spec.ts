@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { beaconCardCenter, beaconField } from '../../src/components/carousel/beacon';
 import type { RabbitRect } from '../../src/components/carousel/controller';
-import { EASE_SWIFT_CSS } from '../../src/motion';
+import { EASE_SWIFT_CSS, INTRO_DURATION_MS } from '../../src/motion';
 import {
   currentProject,
   trackErrors,
@@ -135,13 +135,14 @@ test('the small project card magnetises, fuses into a pointer-following card, an
   if (!smallCorner) throw new Error('Small-card snapshot was not captured');
 
   const animationStates = await card.evaluate((node) =>
-    [...node.querySelectorAll<HTMLElement>('.hc-card__panel, .hc-card__thumb, .hc-card__title, .hc-card__line, .hc-card__num')].map(
+    [...node.querySelectorAll<HTMLElement>('.hc-card__panel, .hc-card__thumb, .hc-card__title, .hc-card__num')].map(
       (element) => {
         const style = getComputedStyle(element);
         return {
           name: style.animationName,
           timing: style.animationTimingFunction,
           duration: style.animationDuration,
+          delay: style.animationDelay,
         };
       },
     ),
@@ -150,12 +151,20 @@ test('the small project card magnetises, fuses into a pointer-following card, an
     'hcCardExtend',
     'hcCardThumbReveal',
     'hcCardTitleMorph',
-    'hcCardLineMorph',
     'hcCardNumMorph',
   ]);
-  for (const state of animationStates) {
+  const baseDuration = (INTRO_DURATION_MS * 2) / 1000;
+  const detailDuration = baseDuration * 2.5;
+  const detailDelay = baseDuration * 0.8;
+  expect(animationStates[0]).toMatchObject({
+    timing: EASE_SWIFT_CSS,
+    duration: `${baseDuration}s`,
+    delay: '0s',
+  });
+  for (const state of animationStates.slice(1)) {
     expect(state.timing).toBe(EASE_SWIFT_CSS);
-    expect(state.duration).toBe('1.4s');
+    expect(Number.parseFloat(state.duration)).toBeCloseTo(detailDuration);
+    expect(Number.parseFloat(state.delay)).toBeCloseTo(detailDelay);
   }
 
   // Freeze at t=0: the animated panel is exactly the small card, then it grows from there.

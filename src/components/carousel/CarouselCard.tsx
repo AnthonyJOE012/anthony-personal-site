@@ -3,10 +3,9 @@ import { projectHref, projects, type Locale, type Project } from '../../data/pro
 
 function CardPanel({ project, locale }: { project: Project; locale: Locale }) {
   return (
-    <span className="hc-card__panel">
+      <span className="hc-card__panel">
       <span className="hc-card__thumb" />
       <span className="hc-card__title">{project.cardTitle[locale]}</span>
-      <span className="hc-card__line">{project.line[locale]}</span>
       <span className="hc-card__num">{project.num}</span>
     </span>
   );

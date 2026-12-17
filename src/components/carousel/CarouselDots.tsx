@@ -13,7 +13,7 @@ export default function CarouselDots({
   current: number;
   locale: Locale;
   onSelect: (index: number) => void;
-  /** The 3D view puts the current title below the rabbit's red dot instead. */
+  /** The 3D view renders the current project as a small floating card instead. */
   showCurrentLabel?: boolean;
 }) {
   return (

@@ -1,14 +1,21 @@
 /*
   Home carousel. Positions come from the Figma index frames:
   desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
-  mobile 402 x 874 — dots row at (75, 290), carousel 366 x 240.8 at (18, 418).
-  The dots sit between the language toggle and the carousel. In 3D the current title travels
-  under the rabbit's red dot; the static fallback keeps it under the selected top dot.
+  mobile 402 x 874 — carousel 366 x 240.8 at (18, 260), twelve dots in a 360px row below it.
+  On desktop the dots stay above the carousel. In 3D the current project is a small floating
+  card on the rabbit; the static fallback keeps its title under the selected dot.
   The parent decides the frame: .hc fills the nearest positioned ancestor.
 */
 .hc {
   --hc-dot: var(--u);
   --hc-label-size: max(15px, calc(20 * var(--u)));
+  --hc-shadow:
+    0 calc(4 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.06),
+    0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 0.04);
+  /* All layers start together. The detail layer keeps its 280ms; the base card takes 0.4× that. */
+  --hc-morph-detail-duration: calc(var(--intro-duration, 1400ms) * 0.5 * 0.4);
+  --hc-morph-duration: calc(var(--hc-morph-detail-duration) * 0.4);
+  --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -175,19 +182,28 @@
   opacity: 1;
 }
 
-/* The current project's floating red dot. JS owns its transform; data-ready arrives with 3D. */
+/*
+  The current project's small floating card, from the Figma "Group 31" PDF:
+  197 × 93 at a 20px title size, three-line title on the left, 32px number at the top right.
+  JS owns its transform; data-ready arrives with 3D.
+*/
 .hc-beacon {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  width: calc(26 * var(--hc-dot));
-  height: calc(26 * var(--hc-dot));
+  width: calc(9.85 * var(--hc-label-size));
+  height: calc(4.65 * var(--hc-label-size));
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--accent);
+  border-radius: 0;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.99);
+  box-shadow: var(--hc-shadow);
+  color: var(--ink);
+  font-size: var(--hc-label-size);
+  text-align: left;
   appearance: none;
   opacity: 0;
   pointer-events: none;
@@ -203,46 +219,49 @@
   pointer-events: auto;
 }
 
-/* In 3D the current project name sits under its rabbit's red dot and moves with it. */
-.hc-beacon__label {
+/* The mask for the intro: the title/number rise together inside the card. */
+.hc-beacon__inner {
   position: absolute;
-  top: calc(100% + 13 * var(--hc-dot));
-  left: 50%;
-  color: var(--ink);
-  font-size: var(--hc-label-size);
-  line-height: 1.15;
-  white-space: nowrap;
-  transform: translateX(-50%);
+  inset: 0;
+  display: block;
   pointer-events: none;
 }
 
-.hc-beacon__label-inner {
-  display: block;
+.hc-beacon__title {
+  position: absolute;
+  top: calc(0.355 * var(--hc-label-size));
+  left: calc(0.55 * var(--hc-label-size));
+  font-size: 1em;
+  line-height: 1.15;
+  white-space: pre-line;
 }
 
-.hc-beacon__label:lang(zh) {
-  font-size: calc(0.8 * var(--hc-label-size));
+.hc-beacon__title:lang(zh) {
+  font-size: 0.8em;
 }
 
-[data-home-intro] .hc-beacon__label {
-  overflow: hidden;
+.hc-beacon__num {
+  position: absolute;
+  top: calc(0.45 * var(--hc-label-size));
+  right: calc(0.725 * var(--hc-label-size));
+  font-size: 1.6em;
+  line-height: 1;
 }
 
-[data-home-intro] .hc-beacon__label-inner {
+[data-home-intro] .hc-beacon__inner {
   animation: hcIntroReveal var(--intro-duration) var(--ease-swift) both;
 }
 
-[data-home-intro="armed"] .hc-beacon__label-inner {
+[data-home-intro="armed"] .hc-beacon__inner {
   animation-play-state: paused;
 }
 
-main[data-home-intro] .hc-beacon,
 .hc-stage.is-dragging .hc-beacon {
   opacity: 0;
   pointer-events: none;
 }
 
-/* The red dot and the black cursor dot have fused; the card is now the cursor. */
+/* The small card and the black cursor dot have fused; the big card is now the cursor. */
 html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   scale: 0;
 }
@@ -271,6 +290,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   height: calc(225 * var(--u));
   /* not quite opaque: Chrome's occlusion culling otherwise blanks part of the 3D canvas */
   background: rgb(255 255 255 / 0.99);
+  box-shadow: var(--hc-shadow);
   color: var(--ink);
   font-size: calc(20 * var(--u));
   line-height: calc(23 * var(--u));
@@ -288,24 +308,42 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   cursor: pointer;
 }
 
-/* The floating card unfolds from the fusion point, which is its centre. */
-.hc-card[data-floating] .hc-card__panel {
-  transform-origin: center;
+/*
+  Opening from the small card (hover fuse or a phone tap on it): the panel is clipped to the
+  small card's exact rectangle at its bottom-left, then extends up-right to the full card.
+  Text and the grey thumb animate on the same clock and the same swift cubic-bezier as the
+  intro turntable spin and text reveal.
+*/
+.hc-card[data-morph] .hc-card__panel {
+  transform-origin: left bottom;
 }
 
-.hc-card.is-open[data-floating] .hc-card__panel {
-  animation: hcCardBloom var(--t-card) var(--ease-out) both;
+.hc-card.is-open[data-morph] .hc-card__panel {
+  transition: none;
+  animation: hcCardExtend var(--hc-morph-duration) var(--hc-morph-ease) backwards;
 }
 
-@keyframes hcCardBloom {
+/* The pointer can stay slightly left of the card after fusion; keep the card clickable there. */
+.hc-card.is-open[data-floating] .hc-card__panel::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
+}
+
+@keyframes hcCardExtend {
   from {
-    opacity: 0;
-    scale: 0.12;
+    opacity: 1;
+    clip-path: inset(
+      calc(225 * var(--u) - 4.65 * var(--hc-label-size))
+      calc(363 * var(--u) - 9.85 * var(--hc-label-size)) 0 0
+    );
+    transform: translate(var(--hc-morph-from-x, 0px), var(--hc-morph-from-y, 0px));
   }
 
   to {
     opacity: 1;
-    scale: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
   }
 }
 
@@ -318,28 +356,90 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   background: var(--placeholder);
 }
 
+.hc-card.is-open[data-morph] .hc-card__thumb {
+  animation: hcCardThumbReveal var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    backwards;
+}
+
+@keyframes hcCardThumbReveal {
+  from {
+    width: 1px;
+  }
+
+  to {
+    width: calc(190 * var(--u));
+  }
+}
+
 .hc-card__title,
-.hc-card__line,
 .hc-card__num {
   position: absolute;
   left: calc(223 * var(--u));
 }
 
 .hc-card__title {
+  --hc-title-from-size: var(--hc-label-size);
   top: calc(17 * var(--u));
   white-space: pre-line;
 }
 
-.hc-card__line {
-  top: calc(98 * var(--u));
-  width: calc(124 * var(--u));
-  color: var(--muted);
+.hc-card__title:lang(zh) {
+  --hc-title-from-size: calc(0.8 * var(--hc-label-size));
+}
+
+.hc-card.is-open[data-morph] .hc-card__title {
+  animation: hcCardTitleMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    backwards;
+}
+
+@keyframes hcCardTitleMorph {
+  from {
+    transform: translate(
+      calc(0.55 * var(--hc-label-size) - 223 * var(--u)),
+      calc(
+        225 * var(--u) - 4.65 * var(--hc-label-size) + 0.355 * var(--hc-label-size) - 17 * var(--u)
+      )
+    );
+    font-size: var(--hc-title-from-size);
+    line-height: calc(var(--hc-title-from-size) * 1.15);
+  }
+
+  to {
+    transform: none;
+    font-size: calc(20 * var(--u));
+    line-height: calc(23 * var(--u));
+  }
 }
 
 .hc-card__num {
+  left: auto;
+  right: calc(107 * var(--u));
   top: calc(172 * var(--u));
   font-size: calc(32 * var(--u));
   line-height: 1.15;
+}
+
+.hc-card.is-open[data-morph] .hc-card__num {
+  animation: hcCardNumMorph var(--hc-morph-detail-duration) var(--hc-morph-ease)
+    backwards;
+}
+
+@keyframes hcCardNumMorph {
+  from {
+    top: calc(225 * var(--u) - 4.65 * var(--hc-label-size) + 0.45 * var(--hc-label-size));
+    right: calc(
+      363 * var(--u) - 9.85 * var(--hc-label-size) + 0.725 * var(--hc-label-size)
+    );
+    font-size: calc(1.6 * var(--hc-label-size));
+    line-height: 1;
+  }
+
+  to {
+    top: calc(172 * var(--u));
+    right: calc(107 * var(--u));
+    font-size: calc(32 * var(--u));
+    line-height: 1.15;
+  }
 }
 
 @media (max-width: 899px) {
@@ -348,9 +448,14 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
     --hc-label-size: calc(14 * var(--m));
   }
 
-  /* The phone reference frame puts the dots at y 290 and the carousel at y 418. */
+  /* Twelve dots sit below the carousel; both move up together from the old phone frame. */
   .hc-dots {
-    top: calc(290 * var(--m));
+    top: calc(520 * var(--m));
+  }
+
+  .hc-dot {
+    width: calc(30 * var(--hc-dot));
+    height: calc(30 * var(--hc-dot));
   }
 
   .hc-dot[aria-current="true"] .hc-dot__label {
@@ -358,7 +463,7 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   }
 
   .hc-stage {
-    top: calc(418 * var(--m));
+    top: calc(260 * var(--m));
     left: calc(50% - 183 * var(--m));
     width: calc(366 * var(--m));
     height: calc(240.8 * var(--m));
@@ -373,11 +478,14 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
     transition: none;
   }
 
-  [data-home-intro] .hc-beacon__label {
-    overflow: visible;
+  [data-home-intro] .hc-beacon__inner {
+    animation: none;
   }
 
-  [data-home-intro] .hc-beacon__label-inner {
+  .hc-card.is-open[data-morph] .hc-card__panel,
+  .hc-card.is-open[data-morph] .hc-card__thumb,
+  .hc-card.is-open[data-morph] .hc-card__title,
+  .hc-card.is-open[data-morph] .hc-card__num {
     animation: none;
   }
 }

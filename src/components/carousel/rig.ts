@@ -3,10 +3,9 @@
 
   theta is the turntable angle (three.js turn.rotation.y, = Blender TURN rotation Z).
   theta = 0 is the pose of the Figma render: seat_04 is the hero rabbit just right of the centre
-  pole. The hero seat stays fixed while project labels cycle through the seven seats, so the
-  project angles are 90, 60, 30, 0, -30, -60 and -90 degrees: consecutive steps are 30° and the
-  one 180° gap is between projects 07 and 01. Turning to the next project subtracts from theta,
-  so the front row moves right to left, i.e. clockwise.
+  pole. The hero seat stays fixed while the twelve project labels follow seats 01–12, so the
+  project angles are 90, 60, 30, 0, -30, -60, -90, -120, -150, 180, 150 and 120 degrees.
+  Every next project subtracts 30° from theta, so the front row moves clockwise.
 */
 import meta from '../../data/carousel-meta.json';
 import { projects } from '../../data/projects';

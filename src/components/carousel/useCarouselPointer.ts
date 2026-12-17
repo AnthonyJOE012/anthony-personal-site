@@ -108,7 +108,7 @@ export function useCarouselPointer({
     [rig, stageRef],
   );
 
-  // the scene calls this after every frame: position anchored cards and sync the red dot
+  // the scene calls this after every frame: position anchored cards and sync the small project card
   useEffect(() => {
     rig.onFrame = () => {
       const stage = stageRef.current;
@@ -143,7 +143,7 @@ export function useCarouselPointer({
   // ---- pointer: drag to turn, hover or tap for cards ----
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== '3d' || e.button !== 0 || rig.introSpin) return;
-    if (e.target instanceof Element && e.target.closest('.hc-card, .hc-beacon')) return;
+    if (e.target instanceof Element && e.target.closest('.hc-card')) return;
     if (isFollowing()) {
       endFollowing();
       return;

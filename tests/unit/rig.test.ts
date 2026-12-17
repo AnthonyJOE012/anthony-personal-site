@@ -24,10 +24,12 @@ function angleDistance(a: number, b: number) {
 }
 
 describe('projectTheta', () => {
-  it('maps projects 01-07 onto the seven called-out seats around the fixed hero seat', () => {
-    expect(PROJECTS).toBe(7);
-    expect(projectTheta).toHaveLength(7);
-    expect(projectTheta.map((theta) => Math.round(theta / DEG))).toEqual([90, 60, 30, 0, -30, -60, -90]);
+  it('maps projects 01-12 onto all twelve seats around the fixed hero seat', () => {
+    expect(PROJECTS).toBe(12);
+    expect(projectTheta).toHaveLength(12);
+    expect(projectTheta.map((theta) => Math.round(theta / DEG))).toEqual([
+      90, 60, 30, 0, -30, -60, -90, -120, -150, 180, 150, 120,
+    ]);
     expect(projects.map((project) => project.seat)).toEqual([
       'seat_01',
       'seat_02',
@@ -36,15 +38,23 @@ describe('projectTheta', () => {
       'seat_05',
       'seat_06',
       'seat_07',
+      'seat_08',
+      'seat_09',
+      'seat_10',
+      'seat_11',
+      'seat_12',
     ]);
   });
 
-  it('turns clockwise to the next project: 30° steps, with the 180° gap only at 07 → 01', () => {
+  it('turns clockwise by 30° for every next project, including 12 → 01', () => {
     const gaps = projectTheta.map((theta, index) =>
       Math.round(wrap(projectTheta[(index + 1) % projectTheta.length] - theta) / DEG),
     );
-    expect(gaps).toEqual([-30, -30, -30, -30, -30, -30, 180]);
+    expect(gaps).toEqual([
+      -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30,
+    ]);
     expect(Math.round((projectTheta[4] - projectTheta[3]) / DEG)).toBe(-30);
+    expect(Math.round((projectTheta[0] - projectTheta[11]) / DEG)).toBe(-30);
   });
 
   it('has one unique seat per project', () => {
@@ -72,14 +82,14 @@ describe('wrap / positive', () => {
 });
 
 describe('index cycling', () => {
-  it('links the ends of the seven-project list', () => {
+  it('links the ends of the twelve-project list', () => {
     expect(nextIndex(0)).toBe(1);
-    expect(nextIndex(6)).toBe(0);
-    expect(prevIndex(0)).toBe(6);
-    expect(prevIndex(6)).toBe(5);
+    expect(nextIndex(11)).toBe(0);
+    expect(prevIndex(0)).toBe(11);
+    expect(prevIndex(11)).toBe(10);
   });
 
-  it('cycles back to the starting project after seven steps', () => {
+  it('cycles back to the starting project after twelve steps', () => {
     let index = 0;
     for (let i = 0; i < PROJECTS; i++) index = nextIndex(index);
     expect(index).toBe(0);
@@ -168,8 +178,8 @@ describe('settle', () => {
     expect(angleDistance(forward.theta, projectTheta[1])).toBeLessThan(1e-9);
 
     const backward = settle(start + 9 * DEG, 0, 1);
-    expect(backward.index).toBe(6);
-    expect(angleDistance(backward.theta, projectTheta[6])).toBeLessThan(1e-9);
+    expect(backward.index).toBe(11);
+    expect(angleDistance(backward.theta, projectTheta[11])).toBeLessThan(1e-9);
   });
 
   it('settles to the nearest project without taking an almost-extra lap', () => {
@@ -180,14 +190,14 @@ describe('settle', () => {
     expect(Math.abs(result.theta - (start - 70 * DEG))).toBeLessThanOrEqual(Math.PI * 1.5);
   });
 
-  it('handles a drag direction across the 07 → 01 wrap seam', () => {
-    const toOne = settle(projectTheta[6] - 12 * DEG, 6, -1);
+  it('handles a drag direction across the 12 → 01 wrap seam', () => {
+    const toOne = settle(projectTheta[11] - 12 * DEG, 11, -1);
     expect(toOne.index).toBe(0);
     expect(angleDistance(toOne.theta, projectTheta[0])).toBeLessThan(1e-9);
 
-    const toSeven = settle(projectTheta[0] + 12 * DEG, 0, 1);
-    expect(toSeven.index).toBe(6);
-    expect(angleDistance(toSeven.theta, projectTheta[6])).toBeLessThan(1e-9);
+    const toTwelve = settle(projectTheta[0] + 12 * DEG, 0, 1);
+    expect(toTwelve.index).toBe(11);
+    expect(angleDistance(toTwelve.theta, projectTheta[11])).toBeLessThan(1e-9);
   });
 
   it('does not wander when the direction is zero', () => {

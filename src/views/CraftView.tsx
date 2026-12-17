@@ -14,6 +14,7 @@ export default function CraftView({ locale }: { locale: Locale }) {
     items: g.items.map((item) => ({
       key: item.key,
       label: item.title[locale],
+      opensMenu: item.key === 'command-menu',
       href: item.ready ? `#${item.key}` : undefined,
     })),
   }));
@@ -25,7 +26,7 @@ export default function CraftView({ locale }: { locale: Locale }) {
           <section key={item.key} id={item.key} className={styles.block}>
             {/* the live demo goes here */}
             <div className={styles.stage}>{t.media}</div>
-            <h2>{item.title[locale]}</h2>
+            <h2 className={styles.title}>{item.title[locale]}</h2>
           </section>
         ))}
       </div>

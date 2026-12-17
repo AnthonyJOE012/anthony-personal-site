@@ -1,17 +1,19 @@
 /*
   Home carousel. Positions come from the Figma index frames:
   desktop 1920 x 1080 — dots row at (834, 67), carousel 1158 x 762 at (382, 224);
-  mobile 402 x 874 — carousel 366 x 240.8 at (18, 374), dots row at (75, 659).
+  mobile 402 x 874 — carousel 366 x 240.8 at (18, 326), 48 px above its Figma position.
+  The dots and current title sit between the language toggle and the carousel.
   The parent decides the frame: .hc fills the nearest positioned ancestor.
 */
 .hc {
   --hc-dot: var(--u);
+  --hc-label-size: max(15px, calc(20 * var(--u)));
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-/* progress dots: 10 px black, 16 px on hover with the project name below, 26 px red when current */
+/* Progress dots: 10 px black, 16 px on hover, 26 px red when current. */
 .hc-dots {
   position: absolute;
   top: calc(67 * var(--u));
@@ -53,26 +55,34 @@
   background: var(--accent);
 }
 
-.hc-dot:focus-visible {
-  outline: none;
-}
-
 .hc-dot__label {
+  display: none;
   position: absolute;
-  top: calc(44 * var(--hc-dot));
   left: 50%;
-  font-size: calc(20 * var(--hc-dot));
+  font-size: var(--hc-label-size);
   line-height: 1.15;
   white-space: nowrap;
-  opacity: 0;
   transform: translateX(-50%);
-  transition: opacity var(--t-dot) var(--ease-out);
   pointer-events: none;
 }
 
-.hc-dot:hover .hc-dot__label,
-.hc-dot:focus-visible .hc-dot__label {
-  opacity: 1;
+.hc-dot__label:lang(zh) {
+  font-size: calc(0.8 * var(--hc-label-size));
+}
+
+.hc-dot[aria-current="true"] .hc-dot__label {
+  display: block;
+  top: calc(44 * var(--hc-dot));
+  color: var(--ink);
+}
+
+/* Keep desktop previews above the row so they never cover the selected title. */
+@media (min-width: 900px) {
+  .hc-dot:not([aria-current]):focus-visible .hc-dot__label,
+  .hc-dots:not(:has(:focus-visible)) .hc-dot:not([aria-current]):hover .hc-dot__label {
+    display: block;
+    bottom: calc(44 * var(--hc-dot));
+  }
 }
 
 /* the 3D view */
@@ -208,14 +218,21 @@
 @media (max-width: 899px) {
   .hc {
     --hc-dot: var(--m);
+    --hc-label-size: calc(14 * var(--m));
+    --hc-up: 48;
   }
 
+  /* Language ends at y 226, carousel starts at y 326. */
   .hc-dots {
-    top: calc(659 * var(--m));
+    top: calc(248 * var(--m));
+  }
+
+  .hc-dot[aria-current="true"] .hc-dot__label {
+    top: calc(38 * var(--m));
   }
 
   .hc-stage {
-    top: calc(374 * var(--m));
+    top: calc((374 - var(--hc-up)) * var(--m));
     left: calc(50% - 183 * var(--m));
     width: calc(366 * var(--m));
     height: calc(240.8 * var(--m));
@@ -224,7 +241,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hc-dot::before,
-  .hc-dot__label,
   .hc-card__panel,
   .hc-poster,
   .hc-canvas {

@@ -1,18 +1,18 @@
-/* Sub pages (Figma about, work, craft, contact, work / 01–03) */
+/* Sub pages (Figma about, work, craft, contact; the project page adds project.module.css) */
 .page {
   position: relative;
   min-height: 100dvh;
   padding: var(--page-y) var(--page-x) calc(160 * var(--u));
 }
 
-.back {
+.page .back {
   position: fixed;
   top: var(--page-y);
   left: var(--page-x);
   z-index: 10;
 }
 
-.indexLink {
+.page .indexLink {
   display: none;
 }
 
@@ -52,11 +52,30 @@
   gap: var(--gap-item);
 }
 
+/*
+  Chinese (Figma zh / work, zh / craft): the sidebar is set at 0.8 of the Latin size
+  (headings 32, items 25.6), so a Chinese character stands about as tall as a Latin capital.
+  Each line keeps the height of the Latin one (line height x1.25), so headings and items sit
+  on the same rows as in English. The responsive type tokens make the same rule hold on phones.
+*/
+.aside:lang(zh) {
+  --link-lh: 1.4375;
+}
+
+.aside:lang(zh) .heading {
+  font-size: calc(0.8 * var(--fs-heading));
+  line-height: 1.4375;
+}
+
+.aside:lang(zh) .list {
+  font-size: calc(0.8 * var(--fs-body));
+}
+
 .content {
   min-width: 0;
 }
 
-/* blocks of work and craft: a grey stage for the image or video, the title under it */
+/* blocks of work and craft: a grey stage for the image or video, the bold title under it */
 .blocks {
   display: flex;
   flex-direction: column;
@@ -75,15 +94,10 @@
   place-items: center;
   aspect-ratio: 1156 / 514;
   background: var(--stage);
-  color: var(--muted);
 }
 
-a.stage:hover {
-  color: var(--ink);
-}
-
-.line {
-  color: var(--muted);
+.title {
+  font-weight: 700;
 }
 
 @media (max-width: 899px) {
@@ -101,7 +115,7 @@ a.stage:hover {
     background: var(--paper);
   }
 
-  .indexLink {
+  .page .indexLink {
     display: inline-block;
     position: fixed;
     top: var(--page-y);

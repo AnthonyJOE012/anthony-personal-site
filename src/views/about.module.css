@@ -1,49 +1,75 @@
+@font-face {
+  font-family: "OPTIBank Script";
+  src: url("/fonts/OPTIBank-Script.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 .about {
   overflow: hidden;
 }
 
-.text {
+.bio {
+  position: relative;
   width: calc(1608 * var(--u));
   margin: calc(109 * var(--u)) auto 0;
   font-size: var(--fs-display);
+  letter-spacing: var(--tracking);
   line-height: 1.15;
   text-align: center;
 }
 
-/* the photo card: 325 x 498 at (798, 291), photo 274 x 365 inside, signature under it */
+.run {
+  position: absolute;
+  white-space: pre;
+}
+
+/* The photo starts 117px below the first line at desktop, 93px on mobile. */
 .photo {
   position: absolute;
-  top: calc(291 * var(--u));
-  left: calc(50% - 162.5 * var(--u));
-  width: calc(325 * var(--u));
-  height: calc(498 * var(--u));
-  margin: 0;
+  top: calc(117 * var(--u));
+  left: calc(50% - 162.2585 * var(--u));
+  width: calc(324.517 * var(--u));
+  height: calc(498.494 * var(--u));
   background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: calc(5 * var(--u)) calc(4 * var(--u)) calc(21.9 * var(--u)) rgb(0 0 0 / 25%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
 }
 
 .image {
   position: absolute;
-  top: calc(23 * var(--u));
-  left: calc(25 * var(--u));
-  width: calc(274 * var(--u));
-  height: calc(365 * var(--u));
-  background: var(--placeholder);
+  top: 4.7%;
+  left: 7.8%;
+  width: 84.4%;
+  height: 73.27%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 .signature {
   position: absolute;
-  top: calc(409 * var(--u));
-  left: calc(114 * var(--u));
+  top: 82%;
+  right: 7.8%;
   font-family: "OPTIBank Script", "Snell Roundhand", cursive;
   font-size: calc(64 * var(--u));
   letter-spacing: 0;
   line-height: 1.15;
+  pointer-events: none;
 }
 
 @media (max-width: 899px) {
-  .text {
-    width: auto;
-    margin-top: 0;
+  .bio {
+    width: calc(305 * var(--m));
+    margin-top: calc(78.2 * var(--m));
+    font-size: calc(30.705 * var(--m));
+  }
+
+  .photo {
+    --u: calc(0.46742 * var(--m));
+    top: calc(93 * var(--m));
   }
 }

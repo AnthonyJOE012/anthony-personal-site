@@ -5,15 +5,17 @@
 import type { ReactNode } from 'react';
 import type { Locale } from '@/data/projects';
 import NavigationTracker from './NavigationTracker';
+import { MenuProvider } from './CommandMenu';
+import PointerEffects from './PointerEffects';
 import '@/styles/global.css';
 
 export default function SiteDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    // data-scroll-behavior: smooth scrolling for in-page links, but not when changing pages
-    <html lang={locale === 'zh' ? 'zh-CN' : 'en'} data-scroll-behavior="smooth">
+    <html lang={locale === 'zh' ? 'zh-CN' : 'en'}>
       <body>
         <NavigationTracker />
-        {children}
+        <PointerEffects />
+        <MenuProvider locale={locale}>{children}</MenuProvider>
       </body>
     </html>
   );

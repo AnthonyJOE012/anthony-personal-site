@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import BackLink from '@/components/BackLink';
 import SectionLink from '@/components/SectionLink';
 import type { Locale } from '@/data/projects';
+import { ui } from '@/i18n/ui';
 import styles from './subpage.module.css';
 
 export default function SubPage({
@@ -24,12 +25,13 @@ export default function SubPage({
   className?: string;
   children: ReactNode;
 }) {
+  const t = ui[locale];
   return (
     <main className={[styles.page, sidebar ? styles.split : '', className].filter(Boolean).join(' ')}>
       <BackLink locale={locale} className={styles.back} />
       {sidebar && (
-        <SectionLink className={`link ${styles.indexLink}`} href="#index" lang="en">
-          index
+        <SectionLink className={`link ${styles.indexLink}`} href="#index" lang={locale}>
+          {t.index}
         </SectionLink>
       )}
       {title && <h1 className="visually-hidden">{title}</h1>}

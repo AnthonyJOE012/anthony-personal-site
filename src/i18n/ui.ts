@@ -8,6 +8,7 @@ export const ui = {
     mainMenu: 'Main',
     projects: 'Projects',
     back: '< back',
+    index: 'index',
     // grey sidebar entries that have no page yet, and the words on an empty image block
     soon: 'coming soon',
     media: 'coming soon',
@@ -26,6 +27,7 @@ export const ui = {
     mainMenu: '主菜单',
     projects: '项目',
     back: '< 返回',
+    index: '目录',
     soon: '即将到来',
     media: '图片或视频',
     facts: {

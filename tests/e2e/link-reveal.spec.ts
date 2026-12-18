@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { trackErrors } from './helpers';
+import { trackErrors, waitForIntroEnd, waitForIntroStart, waitForSettled } from './helpers';
 
 test('a hovered link fills its glyphs deep red from the pointer point, with no block behind it', async ({ page }) => {
   const errors = trackErrors(page);
@@ -45,9 +45,9 @@ test('a hovered link fills its glyphs deep red from the pointer point, with no b
   expect(started.originX).toBeCloseTo(point.x - box.x, 1);
   expect(started.originY).toBeCloseTo(point.y - box.y, 1);
   expect(started.animationName).toBe('linkInkReveal');
-  expect(started.duration).toBe('0.3s');
+  expect(started.duration).toBe('0.5s');
   expect(started.backgroundImage).toContain('radial-gradient');
-  expect(started.backgroundImage).toContain('rgb(139, 0, 0)');
+  expect(started.backgroundImage).toContain('rgb(92, 0, 0)');
 
   await expect
     .poll(() => link.evaluate((element) => getComputedStyle(element).getPropertyValue('--link-reveal').trim()))
@@ -68,5 +68,41 @@ test('a hovered link fills its glyphs deep red from the pointer point, with no b
     }),
   ).toBe('linkInkReveal');
 
+  expect(errors).toEqual([]);
+});
+
+test('the hello greeting is a link with the same reveal and clicking it reloads the page', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hc-debug', { waitUntil: 'domcontentloaded' });
+  await waitForIntroStart(page);
+  await waitForIntroEnd(page);
+  await waitForSettled(page);
+
+  const greeting = page.locator('h1 a.link');
+  await expect(greeting).toHaveCount(1);
+  await expect(greeting).toHaveAttribute('href', '/');
+  await expect(greeting).toContainText('hello,');
+  await expect(greeting).toContainText('anthony!');
+
+  await page.mouse.move(1, 1);
+  const box = await greeting.boundingBox();
+  if (!box) throw new Error('Greeting link is not visible');
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.65);
+  await expect
+    .poll(() => greeting.evaluate((element) => getComputedStyle(element).animationName))
+    .toBe('linkInkReveal');
+  await expect
+    .poll(() => greeting.evaluate((element) => getComputedStyle(element).getPropertyValue('--link-reveal').trim()))
+    .toBe('100%');
+
+  const beforeReload = await page.evaluate(() => {
+    (window as unknown as { __beforeReload?: number }).__beforeReload = performance.timeOrigin;
+    return performance.timeOrigin;
+  });
+  await Promise.all([page.waitForEvent('load'), greeting.click()]);
+  expect(await page.evaluate(() => (window as unknown as { __beforeReload?: number }).__beforeReload)).toBeUndefined();
+  expect(await page.evaluate(() => performance.timeOrigin)).not.toBe(beforeReload);
+
+  await expect(page.locator('h1 a.link')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

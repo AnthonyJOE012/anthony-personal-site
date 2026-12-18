@@ -1,5 +1,11 @@
 @import './tokens.css';
 
+@property --link-reveal {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 /*
   -4% tracking on every element, not only on <body>: an inherited letter-spacing is a fixed
   length worked out from the parent's font size, so 96 px or 20 px text under a 32 px body
@@ -86,60 +92,54 @@ ol {
 }
 
 /*
-  Link with the red block (Figma component "link").
-  The block sits behind the label from 0.22em to 0.94em and grows from the left on hover
-  (smart animate 0.3 s ease out). "current" keeps it full; "soon" is grey and not a link.
-
-  A Chinese label gets a taller block, as drawn in Figma zh / craft: it starts at the top
-  of the characters and is 1.125em high. A label in Latin letters on a Chinese page says
-  lang="en" and keeps the Latin block.
-  --link-lh: set on a parent to give its links a taller line than 1.15 (the Chinese
-  sidebar); the block moves down with the words.
+  A link state turns the glyphs themselves deep red: the fill is a radial gradient growing
+  from the point where the pointer entered (set by PointerEffects as --link-origin-x/y).
+  The same reveal carries keyboard focus, pressed, selected and current states.
+  --link-lh: set on a parent to give its links a taller line than 1.15 (the Chinese sidebar).
 */
 .link {
-  --mark-top: 0.22em;
-  --mark-height: 0.72em;
+  --link-origin-x: 50%;
+  --link-origin-y: 50%;
+  --link-reveal: 0%;
   position: relative;
-  z-index: 0;
   display: inline-block;
   line-height: var(--link-lh, 1.15);
   white-space: nowrap;
 }
 
-.link:lang(zh) {
-  --mark-top: 0.13em;
-  --mark-height: 1.125em;
-}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .link {
+    background-image: radial-gradient(
+      circle at var(--link-origin-x) var(--link-origin-y),
+      var(--accent-deep) var(--link-reveal),
+      currentColor calc(var(--link-reveal) + 0.5px)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 
-.link::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--mark-top) + (var(--link-lh, 1.15) - 1.15) * 0.5em);
-  left: 0;
-  width: 0;
-  height: var(--mark-height);
-  background: var(--accent);
-  transition: width var(--t-mark) var(--ease-out);
-}
+  .link:is([data-pressed], :focus-visible, [aria-selected="true"], .is-current, [aria-current="page"]) {
+    animation: linkInkReveal var(--t-mark) var(--ease-out) forwards;
+  }
 
-.link:is([data-pressed], :focus-visible, [aria-selected="true"])::before,
-.link.is-current::before,
-.link[aria-current="page"]::before {
-  width: 100%;
-}
+  @media (hover: hover) {
+    :is(a, button, [cmdk-item]).link:hover {
+      animation: linkInkReveal var(--t-mark) var(--ease-out) forwards;
+    }
+  }
 
-@media (hover: hover) {
-  :is(a, button, [cmdk-item]).link:hover::before {
-    width: 100%;
+  @media (hover: none) {
+    a.link:active,
+    button.link:active {
+      animation: linkInkReveal var(--t-mark) var(--ease-out) forwards;
+    }
   }
 }
 
-@media (hover: none) {
-  a.link:active::before,
-  button.link:active::before {
-    width: 100%;
-    transition-duration: 0.12s;
+@keyframes linkInkReveal {
+  to {
+    --link-reveal: 100%;
   }
 }
 
@@ -211,9 +211,16 @@ html:has(.cursor-dot:not([hidden])) body *:not(input, textarea, [contenteditable
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link::before,
   :is(main, dialog) :is(a, button, [cmdk-item]) {
     transition: none !important;
+  }
+
+  .link:is([data-pressed], :focus-visible, [aria-selected="true"], .is-current, [aria-current="page"]),
+  :is(a, button, [cmdk-item]).link:hover,
+  a.link:active,
+  button.link:active {
+    animation: none;
+    --link-reveal: 100%;
   }
 
   html:focus-within {

@@ -69,6 +69,7 @@ test.describe('with prefers-reduced-motion', () => {
     const errors = trackErrors(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.hc-stage')).toHaveAttribute('data-mode', 'static');
+    await expect(page.locator('.hc-dots')).not.toHaveAttribute('data-loading', '');
     await expect(page.locator('.hc-dot[aria-current="true"] .hc-dot__label-inner')).toHaveText(
       'Meeting Follow-up Agent',
     );

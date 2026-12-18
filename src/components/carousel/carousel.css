@@ -16,6 +16,8 @@
   --hc-morph-detail-duration: calc(var(--intro-duration, 1400ms) * 0.5 * 0.4);
   --hc-morph-duration: calc(var(--hc-morph-detail-duration) * 0.4);
   --hc-morph-ease: var(--ease-swift, cubic-bezier(0.23, 0.88, 0.26, 0.92));
+  --hc-load-duration: 1.2s;
+  --hc-load-peak: 2.6;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -23,6 +25,7 @@
 
 /* Progress dots: 10 px black, 16 px on hover, 26 px black when current. */
 .hc-dots {
+  --hc-load-step: calc(var(--hc-load-duration) / var(--hc-dot-count));
   position: absolute;
   top: calc(67 * var(--u));
   left: 50%;
@@ -61,6 +64,36 @@
   width: calc(26 * var(--hc-dot));
   height: calc(26 * var(--hc-dot));
   background: var(--ink);
+}
+
+/*
+  While the 3D scene is loading, the 12 dots become an indeterminate loading wave.
+  Every dot runs the same scale keyframes; the index-based delay makes the pulse
+  travel left to right. aria-current is left untouched.
+*/
+.hc-dots[data-loading] .hc-dot__label {
+  display: none;
+}
+
+.hc-dots[data-loading] .hc-dot::before {
+  width: calc(10 * var(--hc-dot));
+  height: calc(10 * var(--hc-dot));
+  transition: none;
+  animation: hcDotLoading var(--hc-load-duration) ease-in-out infinite;
+  animation-delay: calc(var(--hc-dot-index) * var(--hc-load-step));
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes hcDotLoading {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(var(--hc-load-peak));
+  }
 }
 
 .hc-dot__label {
@@ -111,6 +144,10 @@
   }
 
   [data-home-intro] .hc-dot[aria-current="true"] .hc-dot__label-inner {
+    animation: none;
+  }
+
+  .hc-dots[data-loading] .hc-dot::before {
     animation: none;
   }
 }

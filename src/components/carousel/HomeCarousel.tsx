@@ -174,12 +174,14 @@ export default function HomeCarousel({
   const href = navigate ? projectHref(project, locale) : undefined;
   const posterNumber = projects[readyAt ?? current].num;
   const currentTitle = dotTitle(projects[current], locale);
+  const loading = mode === 'pending' || (mode === '3d' && !ready);
 
   return (
     <div className="hc" style={style}>
       <CarouselDots
         current={current}
         locale={locale}
+        loading={loading}
         showCurrentLabel={mode !== '3d'}
         onSelect={(index) => {
           closeCard();

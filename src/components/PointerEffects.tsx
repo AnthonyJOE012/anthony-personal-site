@@ -55,6 +55,27 @@ export default function PointerEffects() {
     let releaseTimer = 0;
     let frame = 0;
 
+    function linkAt(target: EventTarget | null) {
+      return target instanceof Element ? target.closest<HTMLElement>('.link') : null;
+    }
+
+    /** The radial text fill starts where the pointer enters the link, not at its centre. */
+    function setLinkOrigin(e: PointerEvent) {
+      const link = linkAt(e.target);
+      if (!link) return;
+      if (e.type === 'pointerover' && linkAt(e.relatedTarget) === link) return;
+      const box = link.getBoundingClientRect();
+      link.style.setProperty('--link-origin-x', `${e.clientX - box.left}px`);
+      link.style.setProperty('--link-origin-y', `${e.clientY - box.top}px`);
+    }
+
+    function clearLinkOrigin(e: PointerEvent) {
+      const link = linkAt(e.target);
+      if (!link || linkAt(e.relatedTarget) === link) return;
+      link.style.removeProperty('--link-origin-x');
+      link.style.removeProperty('--link-origin-y');
+    }
+
     function release() {
       clearTimeout(releaseTimer);
       pressed?.removeAttribute('data-pressed');
@@ -104,7 +125,10 @@ export default function PointerEffects() {
     const events = new AbortController();
     const options = { signal: events.signal, passive: true };
     document.addEventListener('pointermove', move, options);
+    document.addEventListener('pointerover', setLinkOrigin, options);
+    document.addEventListener('pointerout', clearLinkOrigin, options);
     document.addEventListener('pointerdown', press, options);
+    document.addEventListener('pointerdown', setLinkOrigin, options);
     document.addEventListener('pointerup', up, options);
     document.addEventListener('pointercancel', reset, options);
     document.documentElement.addEventListener('pointerleave', reset, options);

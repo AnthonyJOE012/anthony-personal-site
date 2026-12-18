@@ -74,11 +74,13 @@ export default function HomeView({ locale }: { locale: Locale }) {
         }}
       />
       <h1 className={styles.greeting}>
-        {greeting.map((line, index) => (
-          <span key={index} className={`${styles.greetingLine} ${styles.introMask}`}>
-            <span className={styles.introTarget}>{line}</span>
-          </span>
-        ))}
+        <a className="link" href={localePath(locale, '/')}>
+          {greeting.map((line, index) => (
+            <span key={index} className={`${styles.greetingLine} ${styles.introMask}`}>
+              <span className={styles.introTarget}>{line}</span>
+            </span>
+          ))}
+        </a>
       </h1>
       <nav className={styles.menu} aria-label={t.mainMenu}>
         {menu.map((key) => (

@@ -1,6 +1,8 @@
 /*
   Figma craft page: small interaction pieces, in two sidebar groups.
-  ready: has a demo block on the page (the others are grey "soon" entries for now).
+  ready: has a block slot on the page now (the others are grey "soon" entries).
+  A slot shows its live component once one is mapped in src/components/craft/registry.ts;
+  until then it keeps the media placeholder.
 */
 import type { Locale } from './projects';
 
@@ -13,10 +15,10 @@ export interface CraftItem {
 export interface CraftGroup {
   key: string;
   title: Record<Locale, string>;
-  items: CraftItem[];
+  items: readonly CraftItem[];
 }
 
-export const craftGroups: CraftGroup[] = [
+export const craftGroups = [
   {
     key: 'interaction',
     title: { en: 'interaction', zh: '交互实验' },
@@ -38,4 +40,6 @@ export const craftGroups: CraftGroup[] = [
       { key: 'tooltip', title: { en: 'tooltip', zh: '提示气泡' }, ready: false },
     ],
   },
-];
+] as const satisfies readonly CraftGroup[];
+
+export type CraftKey = (typeof craftGroups)[number]['items'][number]['key'];

@@ -4,6 +4,8 @@
   so following the labels 01→…→12 is one clockwise 30° step after another and wraps to 01.
   cardTitle keeps the line breaks of the Figma card.
   facts: the columns at the top of the project page (Figma work / 01), one string per line.
+  cover: optional image or looping video for the work page block.
+  content: optional project-page body, one block list per language.
 */
 import { ui } from '../i18n/ui';
 
@@ -17,6 +19,59 @@ export interface ProjectFacts {
   scope: string[];
 }
 
+/** Image or looping video at the top of a project's block on the work page. */
+export interface ProjectCover {
+  type: 'image' | 'video';
+  src: string;
+  poster?: string;
+}
+
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface ProjectTextBlock {
+  type: 'text';
+  heading?: string;
+  paragraphs: string[];
+}
+
+export interface ProjectImageBlock extends ProjectImage {
+  type: 'image';
+}
+
+export interface ProjectVideoBlock {
+  type: 'video';
+  src: string;
+  /** describes the video for screen readers and when the poster has not loaded yet */
+  alt: string;
+  poster?: string;
+  caption?: string;
+  /** autoplay is always muted so browsers allow it; controls default to true */
+  autoplay?: boolean;
+  loop?: boolean;
+  controls?: boolean;
+}
+
+export interface ProjectGalleryBlock {
+  type: 'gallery';
+  columns?: 2 | 3;
+  images: ProjectImage[];
+}
+
+/** One slice of a project page body, rendered by ProjectBlocks in order. */
+export type ProjectBlock =
+  | ProjectTextBlock
+  | ProjectImageBlock
+  | ProjectVideoBlock
+  | ProjectGalleryBlock;
+
+export type ProjectContent = Record<Locale, ProjectBlock[]>;
+
 export interface Project {
   num: string;
   slug: string | null;
@@ -25,6 +80,8 @@ export interface Project {
   cardTitle: Record<Locale, string>;
   line: Record<Locale, string>;
   facts?: Record<Locale, ProjectFacts>;
+  cover?: ProjectCover;
+  content?: ProjectContent;
 }
 
 /** Shown for a project slot that has no name or content yet. */
@@ -112,6 +169,7 @@ export interface OtherWork {
   title: Record<Locale, string>;
   /** has a block on the work page */
   ready: boolean;
+  cover?: ProjectCover;
 }
 
 export const others: OtherWork[] = [

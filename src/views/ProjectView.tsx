@@ -8,6 +8,7 @@
 import { notFound } from 'next/navigation';
 import { projectBySlug, type Locale, type ProjectFacts } from '@/data/projects';
 import { ui } from '@/i18n/ui';
+import ProjectBlocks from './ProjectBlocks';
 import SubPage from './SubPage';
 import styles from './project.module.css';
 
@@ -19,6 +20,7 @@ export default function ProjectView({ locale, slug }: { locale: Locale; slug: st
   if (!project) notFound();
   const labels = ui[locale].facts;
   const facts = project.facts?.[locale];
+  const blocks = project.content?.[locale] ?? [];
   return (
     <SubPage locale={locale}>
       <header className={styles.header}>
@@ -37,6 +39,7 @@ export default function ProjectView({ locale, slug }: { locale: Locale; slug: st
         )}
         <p className={styles.number}>{project.num}</p>
       </header>
+      <ProjectBlocks blocks={blocks} />
     </SubPage>
   );
 }

@@ -4,6 +4,7 @@
 */
 import type { ReactNode } from "react";
 import type { Locale } from "@/data/projects";
+import { googleAnalyticsId } from "@/data/site";
 import NavigationTracker from "./NavigationTracker";
 import { MenuProvider } from "./CommandMenu";
 import PointerEffects from "./PointerEffects";
@@ -23,16 +24,17 @@ export default function SiteDocument({
         <NavigationTracker />
         <PointerEffects />
         <MenuProvider locale={locale}>{children}</MenuProvider>
+        {/* Analytics is never needed for first paint; load one valid ID after the page is idle. */}
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"
-          strategy="afterInteractive"
+          src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-G-G8XXM03NPS');
+            gtag('config', '${googleAnalyticsId}');
           `}
         </Script>
       </body>

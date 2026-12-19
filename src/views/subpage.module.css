@@ -94,6 +94,14 @@
   place-items: center;
   aspect-ratio: 1156 / 514;
   background: var(--stage);
+  overflow: hidden;
+}
+
+.stageMedia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .title {

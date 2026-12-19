@@ -77,6 +77,79 @@
   font-size: calc(0.8 * max(12px, calc(20.41 * var(--u))));
 }
 
+/*
+  Project body: filled from project.content and aligned with the project name.
+  The column stops at the width of the work blocks instead of running the full 1920 frame.
+*/
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: calc(100 * var(--u));
+  width: calc(100% - 275 * var(--u));
+  max-width: calc(1156 * var(--u));
+  margin: calc(120 * var(--u)) 0 0 calc(275 * var(--u));
+  padding-bottom: calc(60 * var(--u));
+}
+
+.textBlock {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+  max-width: calc(990 * var(--u));
+}
+
+.blockHeading {
+  font-size: var(--fs-heading);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.paragraph {
+  color: var(--ink-soft);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  margin: 0;
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--stage);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(28 * var(--u)) calc(24 * var(--u));
+  align-items: start;
+}
+
+.gallery[data-columns="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.galleryItem {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  margin: 0;
+}
+
 @media (min-width: 900px) {
   .facts:lang(zh) {
     grid-template-rows: minmax(calc(81.11 * var(--u)), auto) auto;
@@ -121,5 +194,28 @@
 
   .facts dd {
     max-width: none;
+  }
+
+  .blocks {
+    width: 100%;
+    max-width: none;
+    margin: calc(72 * var(--m)) 0 0;
+    padding-bottom: calc(60 * var(--m));
+    gap: calc(64 * var(--m));
+  }
+
+  .textBlock {
+    gap: calc(18 * var(--m));
+    max-width: none;
+  }
+
+  .figure {
+    gap: calc(12 * var(--m));
+  }
+
+  .gallery,
+  .gallery[data-columns="3"] {
+    grid-template-columns: 1fr;
+    gap: calc(24 * var(--m));
   }
 }

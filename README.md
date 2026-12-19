@@ -11,6 +11,7 @@ Anthony 的个人网站：交互设计作品集，首页是一个可以转的 3D
 - 首页先显示与当前项目匹配的静态首帧；模型和影棚图的原始文件与 gzip 版本并行下载，3D 第一帧就绪后淡入。无 WebGL、reduced motion、Save-Data 或资源加载失败时继续显示静态图
 - [Motion](https://motion.dev) 15（原 Framer Motion）：页面里的动效，`import { motion } from 'motion/react'`
 - cmdk（⌘F 菜单）和 Pretext（about 页文字绕开照片）：已经用在页面里
+- 首页 hydration 后空闲时预取 about / work / craft / contact 和已有项目页；reduced-motion、Save-Data 或没有 WebGL 时回退到静态首帧也照样预取。GA4 用一个有效的 measurement ID，`lazyOnload` 加载，不参与首屏和 hydration
 - 全站交互：黑点光标；鼠标靠近时按钮跟随；悬停、按下或键盘聚焦一个按钮时，同一页其它可交互控件变灰；`.link` 的 hover / focus-visible / pressed / selected / current 状态从指针进入点以 radial-gradient 在字形内扩散深红（`--accent-deep` #5c0000，`linkInkReveal` 0.5s），不再有文字背后的红色块；首页左上的 “hello, I’m anthony!” 也是 `.link`，点击会整页重新加载首页；work / craft 侧栏锚点平滑滚动
 - about：照片固定在原位。桌面端鼠标靠近时和首页文字一样被指针轻轻吸引（只做视觉位移、不重排正文）；桌面和触屏都能拖动照片，松开后由阻尼弹簧送回原位，拖动时正文实时绕排（中英文同一套交互）。可抓取框和文字避让框都从照片四边内缩 4.5%；自我介绍按句拆分（“motion, prototyping,” 与 “and implementing…” 是两个独立句，中文对应“动效、原型，/以及用代码实现设计…”），悬停一句时其余句子用 `--muted`
 - 首页手机端：长按约 180ms，显示离镜头最近的 6 只兔子的项目卡；抬起收起，普通轻点仍打开单张卡片用于进入项目。12 个小黑点移到轮播下方，轮播和圆点整体上移；桌面端圆点仍在轮播上方
@@ -60,6 +61,30 @@ work / craft 的手机端顶栏在中文页显示「目录」（`ui.index`），
 
 项目页开头的信息（类型、角色、周期、工具、工作范围）写在 `src/data/projects.ts` 每个项目的 `facts` 里，中英各一份，一行一个字符串。没写 `facts` 的项目只显示大标题和编号。
 
+### work 的封面和项目正文怎么填
+
+- 在 `src/data/projects.ts` 给项目加 `cover`：`{ type: 'image', src: '/work/<slug>/cover.webp' }`，或 `{ type: 'video', src: '/work/<slug>/cover.mp4', poster: '/work/<slug>/cover.webp' }`。图片会 lazy load，视频会自动静音循环。没有 `cover` 时 work 页继续显示 Coming soon 占位。
+- 在同一个项目的 `content` 里按 `en` / `zh` 各写一组 `ProjectBlock[]`，项目页会把它自动渲染在 facts 之下，不用改 `ProjectView.tsx`。`content` 不写就不显示正文。
+- block 有四种：`text`（`heading?`, `paragraphs`）、`image`（`src`, `alt`, `caption?`, `width?`, `height?`）、`video`（`src`, `alt`, `poster?`, `caption?`, `autoplay?`, `loop?`, `controls?`）、`gallery`（`images`, `columns?: 2 | 3`）。`autoplay: true` 的视频一定静音，想自动循环还要同时写 `loop: true`；`controls` 默认显示。图片和视频都放到 `public/work/<slug>/`，`src` 从 `/work/<slug>/...` 开始写。
+
+```ts
+// src/data/projects.ts 里某个项目的一部分
+cover: { type: 'image', src: '/work/meeting-follow-up-agent/cover.webp' },
+content: {
+  en: [
+    { type: 'text', heading: 'Overview', paragraphs: ['...'] },
+    { type: 'image', src: '/work/meeting-follow-up-agent/flow.webp', alt: '...', caption: '...' },
+  ],
+  zh: [
+    { type: 'text', heading: '项目概览', paragraphs: ['...'] },
+  ],
+},
+```
+
+### craft 的演示组件怎么接
+
+`src/data/craft.ts` 的 `ready` 只控制这一项现在是否先显示区块和灰色占位。做好交互组件后，把它放到 `src/components/craft/<名字>.tsx`（用到 state 或浏览器 API 就在文件顶部写 `'use client'`），再到 `src/components/craft/registry.ts` 的 `craftDemos` 里按 `craft.ts` 的 item key 注册一行，例如 `'undo-send-button': UndoSendButtonDemo`。注册后 `CraftView` 会自动用组件替换占位、让侧栏锚点可点，不需要再改视图代码。
+
 ## 目录
 
 ```
@@ -73,6 +98,7 @@ src/
   views/                     每个页面的内容和样式（*.module.css）；FlowingBio.tsx 用 Pretext
                              逐行绕开可拖动的照片
   components/                通用部件：< back、中英切换、复制邮箱
+    craft/registry.ts        craft item key → 对应实时演示组件的映射
     CommandMenu.tsx          ⌘F 菜单：搜索页面和项目、复制邮箱、切换语言
     PointerEffects.tsx       黑点光标、按钮跟随鼠标、按下时的状态
     pointerMagnet.ts         PointerEffects 与可拖动控件的明确契约（selector、暂停 helper、offset 读写）

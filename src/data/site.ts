@@ -4,6 +4,13 @@ import type { Locale } from './projects';
 
 export const siteName = 'Anthony';
 
+/**
+  GA4 measurement ID. Keep the loader and the config on the same value; an empty
+  NEXT_PUBLIC_GA_MEASUREMENT_ID can replace the default at build time.
+*/
+export const googleAnalyticsId =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || 'G-G8XXM03NPS';
+
 export const description: Record<Locale, string> = {
   en: 'Anthony, a designer focused on interaction who also explores other kinds of design.',
   zh: 'Anthony，主攻交互、也在探索其他设计方向的设计师。',

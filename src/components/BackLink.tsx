@@ -21,7 +21,7 @@ export default function BackLink({ locale, className }: { locale: Locale; classN
   };
   return (
     <Link className={['link', className].filter(Boolean).join(' ')} href={localePath(locale, '/')} onClick={onClick}>
-      {ui[locale].back}
+      {'< '}<span>{ui[locale].back}</span>
     </Link>
   );
 }

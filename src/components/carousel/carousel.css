@@ -491,12 +491,24 @@ html:has(.hc-stage[data-beacon="fused"]) .cursor-dot {
   }
 
   .hc-dot {
-    width: calc(30 * var(--hc-dot));
-    height: calc(30 * var(--hc-dot));
+    --hc-step: calc(30 * var(--hc-dot));
+    width: var(--hc-step);
+    height: var(--hc-step);
   }
 
   .hc-dot[aria-current="true"] .hc-dot__label {
+    /* The row is centred. Keep the title under its dot until it reaches either page margin. */
+    --hc-dot-x: calc(50vw + (var(--hc-dot-index) + 0.5 - var(--hc-dot-count) / 2) * var(--hc-step));
     top: calc(38 * var(--m));
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--page-x));
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transform: translateX(clamp(
+      var(--page-x) - var(--hc-dot-x),
+      -50%,
+      100vw - var(--page-x) - var(--hc-dot-x) - 100%
+    ));
   }
 
   .hc-stage {

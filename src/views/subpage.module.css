@@ -12,6 +12,13 @@
   z-index: 10;
 }
 
+/* Keep the same "< " and line box in both languages. Align the smaller Han glyphs with "back". */
+.page .back:lang(zh) > span {
+  font-size: 0.8em;
+  line-height: 1;
+  vertical-align: 0.08em;
+}
+
 .page .indexLink {
   display: none;
 }

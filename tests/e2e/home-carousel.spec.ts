@@ -137,6 +137,28 @@ test('the current project is a PDF-style mini card while the top progress dots s
 test.describe('the twelve-dot layout on a phone', () => {
   test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 
+  for (const path of ['/', '/zh/']) {
+    test(`${path}: static titles follow each dot within the page margins`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await expect(page.locator('.hc-stage')).toHaveAttribute('data-mode', 'static');
+      const dots = page.locator('.hc-dot');
+      for (let i = 0; i < 12; i++) {
+        const dot = dots.nth(i);
+        await dot.tap();
+        await expect(dot).toHaveAttribute('aria-current', 'true');
+        const label = dot.locator('.hc-dot__label');
+        await expect(label).toBeVisible();
+        const box = (await label.boundingBox())!;
+        const button = (await dot.boundingBox())!;
+        const centered = button.x + (button.width - box.width) / 2;
+        expect(box.x).toBeCloseTo(Math.max(26, Math.min(centered, 402 - 26 - box.width)), 1);
+        expect(box.y).toBeGreaterThan(button.y + button.height);
+        expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+    });
+  }
+
   test('the dots sit below the carousel and the whole group moves up', async ({ page }) => {
     await page.goto('/?hc-debug', { waitUntil: 'domcontentloaded' });
     await waitForIntroStart(page);
